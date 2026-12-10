@@ -6,6 +6,7 @@
     <meta name="darkreader-lock">
     <meta name="color-scheme" content="dark">
     <title>MAS | ADAS &amp; Diagnostic KPI Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff5520'/%3E%3Cstop offset='55%25' stop-color='%23f03e14'/%3E%3Cstop offset='100%25' stop-color='%23b82208'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23ff8866' stroke-opacity='0.5' stroke-width='2'/%3E%3Ctext x='31' y='40' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-style='italic' font-size='23' letter-spacing='-1.5' fill='%23ffffff' text-anchor='middle'%3EMAS%3C/text%3E%3C/svg%3E">
 
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +20,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -31,7 +31,7 @@
         };
     </script>
 
-    <!-- Custom CSS for MAS Theme, Fluid Scaling, and High-Contrast Legibility -->
+    <!-- Custom CSS for MAS Theme, Fluid Scaling, High-Contrast Legibility & Easter Egg Animations -->
     <style>
         :root {
             color-scheme: dark;
@@ -72,6 +72,82 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #f03e14;
         }
+
+        /* Easter Egg 2: ADAS Radar & Windshield Camera Sweep Animations */
+        @keyframes adasRadarRing {
+            0% {
+                transform: scale(0.4);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scale(3.4);
+                opacity: 0;
+            }
+        }
+        @keyframes adasCameraSweep {
+            0% {
+                transform: translateX(-120%) skewX(-18deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.95;
+            }
+            80% {
+                opacity: 0.95;
+            }
+            100% {
+                transform: translateX(420%) skewX(-18deg);
+                opacity: 0;
+            }
+        }
+        @keyframes adasCardGlow {
+            0% {
+                box-shadow: 0 0 0 rgba(34, 211, 238, 0);
+                border-color: #4a1c1c;
+            }
+            35% {
+                box-shadow: 0 0 32px rgba(34, 211, 238, 0.55), inset 0 0 24px rgba(34, 211, 238, 0.18);
+                border-color: #22d3ee;
+            }
+            100% {
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+                border-color: #4a1c1c;
+            }
+        }
+        .adas-radar-wave {
+            animation: adasRadarRing 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .adas-radar-wave-delayed {
+            animation: adasRadarRing 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+        }
+        .adas-camera-beam {
+            animation: adasCameraSweep 1.35s ease-in-out forwards;
+        }
+        .adas-card-active {
+            animation: adasCardGlow 1.8s ease-out forwards;
+        }
+
+        /* Easter Egg 5: KPI Shift Milestone Celebration Pulse */
+        @keyframes milestoneCardPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(251, 191, 36, 0);
+                border-color: #4a1c1c;
+            }
+            30% {
+                transform: scale(1.02);
+                box-shadow: 0 0 34px rgba(251, 191, 36, 0.55), inset 0 0 20px rgba(240, 62, 20, 0.25);
+                border-color: #fbbf24;
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+                border-color: #4a1c1c;
+            }
+        }
+        .milestone-celebrate {
+            animation: milestoneCardPulse 1.6s ease-out;
+        }
     </style>
 </head>
 <body class="dark-mas-bg min-h-screen flex flex-col justify-between selection:bg-[#f03e14] selection:text-white">
@@ -82,17 +158,18 @@
             <!-- Brand Emblem & Motto -->
             <div class="flex flex-wrap items-center gap-5">
                 <div class="flex items-center gap-3">
-                    <button type="button" onclick="openSpreadsheetImportModal()" title="Import rows from Google Sheets / Excel" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-br from-[#ff5520] via-[#f03e14] to-[#b82208] hover:from-[#ff6838] hover:to-[#d1290a] shadow-md shadow-[#f03e14]/30 border border-[#ff7a4d]/40 transition active:scale-95 cursor-pointer">
+                    <!-- Easter Egg 1 Target: MAS Badge (7 rapid clicks triggers ECU Blue Screen) -->
+                    <div id="masLogoBadge" onclick="handleMasLogoClick()" title="Mobile Auto Solutions" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-br from-[#ff5520] via-[#f03e14] to-[#b82208] shadow-md shadow-[#f03e14]/30 border border-[#ff7a4d]/40 select-none cursor-pointer active:scale-95 transition-transform">
                         <span class="text-2xl sm:text-3xl font-black italic tracking-tighter text-white drop-shadow">MAS</span>
-                    </button>
+                    </div>
                     <div>
                         <div class="text-xs font-bold uppercase tracking-[0.22em] text-[#ff6b4a]">Mobile Auto Solutions</div>
                         <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-tight">ADAS &amp; Diagnostic KPI Tracker</h1>
                     </div>
                 </div>
 
-                <!-- Inline T.R.U.E. Company Motto -->
-                <div class="hidden xl:flex items-center gap-3 px-4 py-1.5 rounded-xl bg-[#1f0c0c] border border-[#4a1c1c] text-sm">
+                <!-- Easter Egg 3 Target: Inline T.R.U.E. Company Motto (Triple-click cycles acronyms) -->
+                <div id="headerTrueMotto" onclick="handleHeaderMottoClick(event)" title="T.R.U.E. Core Values" class="hidden xl:flex items-center gap-3 px-4 py-1.5 rounded-xl bg-[#1f0c0c] border border-[#4a1c1c] text-sm select-none cursor-pointer transition-colors hover:border-[#6e2a2a]">
                     <span class="font-black tracking-widest text-[#ff5520]">T.R.U.E.</span>
                     <span class="text-[#783535]">|</span>
                     <span class="text-slate-200 font-medium"><strong class="text-[#ff5520]">T</strong>rust</span>
@@ -179,16 +256,29 @@
 
         <!-- KPI Summary Dashboard Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-            <!-- Earned KPI Points (Completed + InProccess) -->
-            <div class="rounded-2xl bg-[#190a0a]/95 border border-[#4a1c1c] p-5 shadow-xl">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#ff6b4a]">Earned KPI Pts</span>
-                    <span class="w-9 h-9 rounded-xl bg-[#f03e14]/20 border border-[#f03e14]/40 flex items-center justify-center text-[#ff5520]">
-                        <i class="fa-solid fa-trophy"></i>
-                    </span>
+            <!-- Earned KPI Points (Completed + InProccess + Non Billable) & Daily Goal Tracker -->
+            <div id="earnedKpiCard" class="rounded-2xl bg-[#190a0a]/95 border border-[#4a1c1c] p-5 shadow-xl transition-all flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#ff6b4a]">Earned KPI Pts</span>
+                        <div class="flex items-center gap-1.5">
+                            <label for="dailyKpiTargetInput" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Goal:</label>
+                            <input type="number" id="dailyKpiTargetInput" step="0.5" min="0" placeholder="25.0" oninput="handleDailyTargetInput(this)" title="Set your daily KPI point goal" class="w-16 px-2 py-1 rounded-lg bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono font-bold text-xs text-right outline-none">
+                        </div>
+                    </div>
+                    <div class="mt-2 flex items-baseline justify-between gap-2">
+                        <div id="statEarnedPts" class="text-3xl sm:text-4xl font-black text-white font-mono">0.00</div>
+                        <span id="goalPercentBadge" class="hidden text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-[#240e0e] border border-[#4a1c1c] text-slate-200">0%</span>
+                    </div>
                 </div>
-                <div id="statEarnedPts" class="mt-2 text-3xl sm:text-4xl font-black text-white font-mono">0.00</div>
-                <p class="mt-1.5 text-xs text-slate-300">Includes <strong class="text-emerald-400">Completed</strong> &amp; <strong class="text-sky-400">InProccess</strong> scans</p>
+
+                <!-- Daily KPI Goal Loading Progress Bar -->
+                <div class="mt-3 space-y-1.5">
+                    <div class="w-full h-2.5 rounded-full bg-[#2e1212] border border-[#4a1c1c]/60 overflow-hidden relative">
+                        <div id="dailyGoalProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#f03e14] via-[#ff5520] to-amber-400 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p id="dailyGoalStatusText" class="text-xs font-semibold text-slate-300">Enter a daily goal above to track progress</p>
+                </div>
             </div>
 
             <!-- Completed & InProccess Count -->
@@ -229,13 +319,17 @@
                         <i class="fa-solid fa-chart-pie"></i>
                     </span>
                 </div>
-                <div class="mt-2 flex items-baseline justify-between text-sm font-bold">
-                    <span class="text-white">Post/Pre: <span id="statScanCount" class="font-mono text-lg text-[#ff6b4a]">0</span></span>
-                    <span class="text-white">IVS: <span id="statIvsCount" class="font-mono text-lg text-purple-300">0</span></span>
+                <div class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:text-sm font-bold">
+                    <span class="text-white">Post/Pre: <span id="statScanCount" class="font-mono text-base sm:text-lg text-[#ff6b4a]">0</span></span>
+                    <span class="text-white">IVS: <span id="statIvsCount" class="font-mono text-base sm:text-lg text-purple-300">0</span></span>
+                    <span class="text-white">InProccess: <span id="statSplitInProcessCount" class="font-mono text-base sm:text-lg text-sky-300">0</span></span>
+                    <span class="text-white">Non Billable: <span id="statSplitNonBillableCount" class="font-mono text-base sm:text-lg text-amber-300">0</span></span>
                 </div>
                 <div class="mt-2.5 w-full h-2.5 rounded-full bg-[#2e1212] overflow-hidden flex">
-                    <div id="splitBarScan" class="bg-[#f03e14] h-full transition-all duration-300" style="width: 50%"></div>
-                    <div id="splitBarIvs" class="bg-purple-500 h-full transition-all duration-300" style="width: 50%"></div>
+                    <div id="splitBarScan" class="bg-[#f03e14] h-full transition-all duration-300" style="width: 25%"></div>
+                    <div id="splitBarIvs" class="bg-purple-500 h-full transition-all duration-300" style="width: 25%"></div>
+                    <div id="splitBarInProcess" class="bg-sky-400 h-full transition-all duration-300" style="width: 25%"></div>
+                    <div id="splitBarNonBillable" class="bg-amber-400 h-full transition-all duration-300" style="width: 25%"></div>
                 </div>
                 <p class="mt-1.5 text-xs text-slate-300">IVS tickets use <strong class="text-purple-300">B = 0.0</strong> make weight</p>
             </div>
@@ -283,9 +377,9 @@
             <form id="ticketForm" onsubmit="handleFormSubmit(event)" class="p-5 sm:p-6 space-y-5">
                 <input type="hidden" id="editingTicketId" value="">
 
-                <!-- Row 1: Ticket Type, Ticket#, Vehicle Make, VIN -->
+                <!-- Row 1: Ticket Type, Ticket#, Vehicle Make, Model, VIN -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-3">
+                    <div class="lg:col-span-2">
                         <label for="ticketType" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Ticket Type</label>
                         <select id="ticketType" onchange="handleTicketTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-semibold text-sm outline-none">
                             <option value="Post/Pre scan">Post/Pre scan</option>
@@ -295,10 +389,10 @@
 
                     <div class="lg:col-span-2">
                         <label for="ticketNumber" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Ticket# *</label>
-                        <input type="text" id="ticketNumber" required oninput="forceUppercaseInput(this)" placeholder="11436693" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono font-bold text-sm outline-none">
+                        <input type="text" id="ticketNumber" required oninput="handleTicketNumberInput(this)" placeholder="11436693" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono font-bold text-sm outline-none">
                     </div>
 
-                    <div class="lg:col-span-4">
+                    <div class="lg:col-span-3">
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="vehicleMake" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Vehicle Make *</label>
                             <span id="makeWeightBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#f03e14]/20 text-[#ff846b]">B = 0.0</span>
@@ -325,6 +419,11 @@
                         <p id="hondaSasNotice" class="hidden mt-1.5 text-xs text-sky-300 font-semibold">
                             <i class="fa-solid fa-circle-info mr-1"></i>Honda/Acura rule active: SAS automatically maps to <strong>All Sensor Learn</strong>.
                         </p>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <label for="vehicleModel" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Model <span class="text-slate-400 font-semibold normal-case">(Opt)</span></label>
+                        <input type="text" id="vehicleModel" oninput="forceUppercaseInput(this)" placeholder="ACCORD / F-150" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-semibold text-sm outline-none">
                     </div>
 
                     <div class="lg:col-span-3">
@@ -514,25 +613,31 @@
             </div>
         </section>
 
-        <!-- T.R.U.E. Company Motto Card -->
-        <section class="w-full rounded-2xl bg-[#120606]/95 border border-[#4a1c1c] p-5 sm:p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ff5520] to-[#991b07] flex items-center justify-center shadow-lg border border-[#ff7a4d]/40 shrink-0">
-                    <svg viewBox="0 0 120 70" class="w-14 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- T.R.U.E. Company Motto Card (Easter Egg 2 Target on Car Icon) -->
+        <section id="trueMottoCard" class="relative overflow-hidden w-full rounded-2xl bg-[#120606]/95 border border-[#4a1c1c] p-5 sm:p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <!-- ADAS Windshield Camera Sweep Beam Overlay (Hidden until triggered) -->
+            <div id="adasSweepBeam" class="hidden pointer-events-none absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent border-r-2 border-cyan-300/80 z-20"></div>
+
+            <div class="flex items-center gap-4 relative z-10">
+                <div id="trueCarIconTrigger" ondblclick="triggerAdasRadarPulse()" title="Double-click to run ADAS Radar & Windshield Camera check" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ff5520] to-[#991b07] flex items-center justify-center shadow-lg border border-[#ff7a4d]/40 shrink-0 cursor-pointer select-none active:scale-95 transition-transform">
+                    <!-- Concentric Cyan Radar Waves Container -->
+                    <div id="adasRadarWaveContainer" class="pointer-events-none absolute inset-0 flex items-center justify-center"></div>
+
+                    <svg id="trueCarSvg" viewBox="0 0 120 70" class="w-14 h-9 relative z-10 transition-all duration-300" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18 44 L28 22 C31 16 37 13 44 13 L76 13 C83 13 89 16 92 22 L102 44 L108 48 L108 58 L94 58 L92 52 L28 52 L26 58 L12 58 L12 48 Z" fill="#140707" stroke="#ffffff" stroke-width="3"/>
-                        <path d="M33 24 L87 24 L93 36 L27 36 Z" fill="#ff5520" fill-opacity="0.35"/>
+                        <path id="trueCarWindshield" d="M33 24 L87 24 L93 36 L27 36 Z" fill="#ff5520" fill-opacity="0.35"/>
                         <ellipse cx="26" cy="43" rx="6" ry="3.5" fill="#ffffff"/>
                         <ellipse cx="94" cy="43" rx="6" ry="3.5" fill="#ffffff"/>
-                        <rect x="44" y="42" width="32" height="6" rx="2" fill="#ff5520"/>
+                        <rect id="trueCarSensorBar" x="44" y="42" width="32" height="6" rx="2" fill="#ff5520"/>
                     </svg>
                 </div>
                 <div>
                     <div class="text-xl sm:text-2xl font-black tracking-[0.2em] text-white">T.R.U.E.</div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-[#ff6b4a]">Mobile Auto Solutions Core Values</div>
+                    <div id="trueCardSubtitle" class="text-xs font-bold uppercase tracking-wider text-[#ff6b4a]">Mobile Auto Solutions Core Values</div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full md:w-auto">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full md:w-auto relative z-10">
                 <div class="px-4 py-2.5 rounded-xl bg-[#1c0909] border border-[#3d1717]">
                     <span class="text-xl font-black text-[#ff5520]">T</span><span class="font-bold text-white">rust</span>
                 </div>
@@ -560,45 +665,13 @@
                 <button type="button" onclick="closePasteModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">&times;</button>
             </div>
             <div class="p-6 space-y-4">
-                <p class="text-sm text-slate-300">Paste your full session report below to auto-fill <strong>Ticket Type</strong>, <strong>Ticket#</strong>, <strong>Vehicle Make</strong>, <strong>VIN</strong>, <strong>Status</strong>, and grouped <strong>Additional Services</strong>.</p>
+                <p class="text-sm text-slate-300">Paste your full session report below to auto-fill <strong>Ticket Type</strong>, <strong>Ticket#</strong>, <strong>Vehicle Make</strong>, <strong>Model</strong>, <strong>VIN</strong>, <strong>Status</strong>, and grouped <strong>Additional Services</strong>.</p>
                 <textarea id="pasteReportTextarea" rows="10" placeholder="TECHNICIAN RECOMMENDATIONS&#10;-------------------------&#10;Session: 11436693..." class="w-full p-4 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono text-xs sm:text-sm outline-none"></textarea>
                 <div class="flex justify-end gap-3">
                     <button type="button" onclick="closePasteModal()" class="px-4 py-2.5 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 font-bold text-sm cursor-pointer">Cancel</button>
                     <button type="button" onclick="parseAndFillReport()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] text-white font-extrabold text-sm shadow-lg cursor-pointer">
                         <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Auto-Fill Ticket Form
                     </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Paste Spreadsheet Rows Modal (Triggered by MAS Logo) -->
-    <div id="spreadsheetImportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-3xl rounded-2xl bg-[#190a0a] border border-[#592424] shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex items-center justify-between">
-                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-file-import text-[#ff5520]"></i>
-                    <span>Import Rows from Google Sheets / Excel</span>
-                </h3>
-                <button type="button" onclick="closeSpreadsheetImportModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">&times;</button>
-            </div>
-            <div class="p-6 space-y-4">
-                <p class="text-sm text-slate-300">Copy rows directly from your spreadsheet (with or without the header row) in this exact column order and paste below:</p>
-                <div class="p-2.5 rounded-xl bg-[#120606] border border-[#4a1c1c] font-mono text-[11px] text-[#ff846b] overflow-x-auto whitespace-nowrap">
-                    Ticket Type &bull; Ticket# &bull; Vehicle Make &bull; VIN &bull; Service 1 &bull; Qty 1 &bull; Service 2 &bull; Qty 2 &bull; Service 3 &bull; Qty 3 &bull; Service 4 &bull; Qty 4 &bull; Service 5 &bull; Qty 5 &bull; Status &bull; Earned KPI Pts
-                </div>
-                <textarea id="spreadsheetImportTextarea" rows="8" placeholder="Post/Pre scan&#9;11436693&#9;Honda/Acura&#9;5XYP3DHCXLG094818&#9;ADAS 2&#9;2&#9;&#9;0&#9;&#9;0&#9;&#9;0&#9;&#9;0&#9;Completed&#9;3.30" class="w-full p-4 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono text-xs sm:text-sm outline-none"></textarea>
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-300 cursor-pointer select-none">
-                        <input type="checkbox" id="replaceExistingOnImport" class="rounded accent-[#f03e14] w-4 h-4">
-                        <span>Replace today's existing sessions instead of appending</span>
-                    </label>
-                    <div class="flex items-center gap-3 ml-auto">
-                        <button type="button" onclick="closeSpreadsheetImportModal()" class="px-4 py-2.5 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 font-bold text-sm cursor-pointer">Cancel</button>
-                        <button type="button" onclick="importSpreadsheetRows()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] text-white font-extrabold text-sm shadow-lg cursor-pointer">
-                            <i class="fa-solid fa-file-arrow-up mr-1.5"></i>Import Sessions
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>
@@ -632,7 +705,7 @@
                             <th class="py-3 px-3">Date / Day</th>
                             <th class="py-3 px-3">Ticket Type</th>
                             <th class="py-3 px-3">Ticket#</th>
-                            <th class="py-3 px-3">Vehicle Make</th>
+                            <th class="py-3 px-3">Vehicle Make / Model</th>
                             <th class="py-3 px-3">VIN</th>
                             <th class="py-3 px-3">Services</th>
                             <th class="py-3 px-3">Status</th>
@@ -670,12 +743,32 @@
                     </h3>
                     <p id="pieChartSubtitle" class="text-xs text-slate-300 mt-0.5">Distribution of Scan Weight (B) vs. ADAS &amp; Diagnostic Services</p>
                 </div>
-                <div class="flex items-center gap-2.5">
-                    <select id="pieChartScope" onchange="renderKpiPieChart()" class="px-3 py-1.5 rounded-xl bg-[#120707] border border-[#592424] text-white text-xs sm:text-sm font-bold outline-none">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="pieChartScope" onchange="handlePieChartScopeChange()" class="px-3 py-1.5 rounded-xl bg-[#120707] border border-[#592424] text-white text-xs sm:text-sm font-bold outline-none">
                         <option value="TODAY">Today's Log</option>
                         <option value="WEEK">Mon&ndash;Sat Workweek</option>
                     </select>
+                    <button type="button" id="pieCustomDaysToggleBtn" onclick="togglePieCustomDaysPanel()" class="px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-calendar-check text-[#ff5520]"></i>
+                        <span>Custom Days</span>
+                    </button>
                     <button type="button" onclick="closePieChartModal()" class="ml-1 text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+                </div>
+            </div>
+
+            <!-- Multi-Day Custom Picker Bar (Shown when Custom Days is active) -->
+            <div id="pieCustomDaysPanel" class="hidden px-6 py-3 bg-[#140707] border-b border-[#4a1c1c] space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#ff6b4a]">
+                        <i class="fa-solid fa-sliders mr-1"></i>Select Days to Combine:
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="selectAllPieCustomDays()" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] text-[11px] font-bold transition cursor-pointer">Select All</button>
+                        <button type="button" onclick="clearPieCustomDays()" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] text-[11px] font-bold transition cursor-pointer">Clear</button>
+                    </div>
+                </div>
+                <div id="pieCustomDaysChips" class="flex flex-wrap gap-2">
+                    <!-- Populated dynamically with Mon–Sat day toggle buttons -->
                 </div>
             </div>
 
@@ -691,11 +784,46 @@
         </div>
     </div>
 
+    <!-- Easter Egg 1: Harmless Diagnostic ECU Blue Screen Overlay -->
+    <div id="ecuBlueScreenModal" class="hidden fixed inset-0 z-[100] bg-[#003399] text-white font-mono p-6 sm:p-12 overflow-y-auto flex flex-col justify-between select-none">
+        <div class="max-w-4xl mx-auto w-full space-y-6 my-auto">
+            <div class="inline-block bg-white text-[#003399] font-black px-3 py-1 text-sm sm:text-base tracking-widest uppercase">
+                MAS-ECU DIAGNOSTIC KERNEL v4.20 &bull; CAN-BUS EXCEPTION
+            </div>
+
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
+                A fatal over-click exception has occurred in module <span class="text-cyan-300">ADAS_GATEWAY.SYS</span>.
+            </h2>
+
+            <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
+                The MAS badge was clicked 7 times in rapid succession, causing an overflow in the Steering Angle Sensor (SAS) buffer. No KPI data or logged tickets were harmed during this diagnostic halt.
+            </p>
+
+            <div class="bg-[#002266] border border-blue-400/40 rounded-xl p-4 sm:p-5 text-xs sm:text-sm space-y-2 text-blue-100">
+                <div><strong class="text-white">STOP CODE:</strong> 0x0000ADAS_CALIBRATION_OVERFLOW</div>
+                <div><strong class="text-white">OBD-II DUMP:</strong> U0100 (LOST_COMM_WITH_TECH_FINGER) &bull; P0420 (CAFFEINE_BELOW_THRESHOLD)</div>
+                <div><strong class="text-white">MEM ADDRESS:</strong> 0x7FF8B420 &mdash; 00 4D 41 53 20 54 52 55 45 20 4B 50 49 00</div>
+            </div>
+
+            <div class="space-y-2 text-xs sm:text-sm text-blue-100">
+                <p>* Press <kbd class="px-2 py-0.5 bg-white/20 rounded text-white font-bold">ESC</kbd> on your keyboard to clear the fault code and resume diagnostics.</p>
+                <p>* Or click the ECU Module Reboot button below to cycle ignition power.</p>
+            </div>
+
+            <div class="pt-2">
+                <button type="button" onclick="dismissEcuBlueScreen()" class="px-6 py-3 rounded-xl bg-white hover:bg-cyan-200 text-[#003399] font-black text-sm sm:text-base tracking-wider uppercase shadow-xl transition cursor-pointer flex items-center gap-2.5">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>Reboot ECU Module (ESC)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
-    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="px-4 py-3 rounded-xl bg-[#190a0a] border border-[#ff5520]/60 shadow-2xl flex items-center gap-3">
-            <i id="toastIcon" class="fa-solid fa-circle-check text-[#ff5520] text-lg"></i>
-            <span id="toastMessage" class="text-sm font-bold text-white">Saved</span>
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-md">
+        <div id="toastBox" class="px-4 py-3 rounded-xl bg-[#190a0a] border border-[#ff5520]/60 shadow-2xl flex items-center gap-3">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-[#ff5520] text-lg shrink-0"></i>
+            <span id="toastMessage" class="text-sm font-bold text-white leading-snug">Saved</span>
         </div>
     </div>
 
@@ -736,7 +864,9 @@
             DATE: 'mas_kpi_active_date_v1',
             DRAFT: 'mas_kpi_form_draft_v1',
             YESTERDAY: 'mas_kpi_yesterday_archive_v1',
-            WEEKLY: 'mas_kpi_weekly_archive_v1'
+            WEEKLY: 'mas_kpi_weekly_archive_v1',
+            MILESTONES: 'mas_kpi_celebrated_milestones_v1',
+            DAILY_TARGET: 'mas_kpi_daily_target_v1'
         };
 
         let tickets = [];
@@ -745,6 +875,365 @@
         let currentModalSheetRows = [];
         let currentModalSheetLabel = 'Workweek_Mon_Sat';
         let toastTimer = null;
+
+        // =========================================================================
+        // EASTER EGGS STATE & WEB AUDIO SYNTHESIZER
+        // =========================================================================
+        let masLogoClickCount = 0;
+        let masLogoClickTimer = null;
+
+        let mottoClickCount = 0;
+        let mottoClickTimer = null;
+        let currentMottoIndex = 0;
+
+        const TRUE_MOTTO_VARIANTS = [
+            {
+                label: 'Official Motto',
+                words: [
+                    ['T', 'rust'],
+                    ['R', 'esponsibility'],
+                    ['U', 'ncompromising Standards'],
+                    ['E', 'thics']
+                ]
+            },
+            {
+                label: 'Shop Edition #1',
+                words: [
+                    ['T', 'echnicians'],
+                    ['R', 'elying'],
+                    ['U', 'pon'],
+                    ['E', 'spresso']
+                ]
+            },
+            {
+                label: 'ADAS Edition #2',
+                words: [
+                    ['T', 'otal'],
+                    ['R', 'adar &'],
+                    ['U', 'ltrasonic'],
+                    ['E', 'xcellence']
+                ]
+            },
+            {
+                label: 'Diagnostic Edition #3',
+                words: [
+                    ['T', 'orque,'],
+                    ['R', 'eset,'],
+                    ['U', 'nplug,'],
+                    ['E', 'ducate']
+                ]
+            },
+            {
+                label: 'Bay Humor #4',
+                words: [
+                    ['T', 'roubleshooting'],
+                    ['R', 'andom'],
+                    ['U', 'nexplained'],
+                    ['E', 'rrors']
+                ]
+            }
+        ];
+
+        const SECRET_OBD_CODES = {
+            'P0420': 'DTC P0420: Catalyst System Efficiency Below Threshold — Have you tried clearing it and hoping it doesn\'t come back?',
+            'P0300': 'DTC P0300: Random/Multiple Cylinder Misfire — Check coil packs, spark plugs, and technician caffeine levels!',
+            'U0100': 'DTC U0100: Lost Communication With ECM/PCM — Did someone unplug the gateway module again?!',
+            'B1000': 'DTC B1000: ECU Malfunction — Percussive maintenance is NOT factory-approved!',
+            'C1234': 'DTC C1234: Wheel Speed Sensor Signal Fault — Sensor looks fine, must be a bad alignment!'
+        };
+
+        const SECRET_TICKET_CODES = {
+            '007': 'HUD // Q-BRANCH DIAGNOSTICS: Aston Martin ejector seat & concealed rocket launcher calibration complete. License to scan!',
+            '404': 'HUD // DTC U0100: Lost Communication with ECM/PCM — Ticket not found on CAN-Bus!',
+            '1985': 'HUD // TEMPORAL ADAS ALERT: Flux Capacitor calibration required at 88 MPH (1.21 Gigawatts on Pin 16).',
+            'DEJAVU': 'HUD // MATRIX GLITCH DETECTED: Didn\'t we just run a Post-Scan on this exact VIN two minutes ago?!'
+        };
+        let lastTriggeredObdCode = '';
+
+        // Shared Web Audio API helper (zero external sound URLs)
+        function getAudioContext() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!window._masAudioCtx) {
+                window._masAudioCtx = new AudioCtx();
+            }
+            if (window._masAudioCtx.state === 'suspended') {
+                window._masAudioCtx.resume().catch(() => {});
+            }
+            return window._masAudioCtx;
+        }
+
+        function playCelebratoryChime() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 -> E5 -> G5 -> C6
+                const now = ctx.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.36);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.09);
+                    osc.stop(now + idx * 0.09 + 0.38);
+                });
+            } catch {
+                // Ignore audio block if autoplay restricted
+            }
+        }
+
+        function playAdasRadarSweepSound() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(1180, now + 0.55);
+                osc.frequency.exponentialRampToValueAtTime(620, now + 0.95);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 1.05);
+            } catch {
+                // Ignore audio block
+            }
+        }
+
+        function playEcuFaultTone() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(165, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.32);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            } catch {
+                // Ignore audio block
+            }
+        }
+
+        // Easter Egg 1: MAS Logo Over-Click ECU Blue Screen
+        function handleMasLogoClick() {
+            masLogoClickCount++;
+            clearTimeout(masLogoClickTimer);
+            masLogoClickTimer = setTimeout(() => {
+                masLogoClickCount = 0;
+            }, 1800);
+
+            if (masLogoClickCount === 5) {
+                showToast('⚠️ ECU OVERLOAD WARNING: 2 more rapid clicks will trigger diagnostic kernel panic!', 'warning');
+            } else if (masLogoClickCount >= 7) {
+                masLogoClickCount = 0;
+                clearTimeout(masLogoClickTimer);
+                playEcuFaultTone();
+                document.getElementById('ecuBlueScreenModal').classList.remove('hidden');
+            }
+        }
+
+        function dismissEcuBlueScreen() {
+            masLogoClickCount = 0;
+            document.getElementById('ecuBlueScreenModal').classList.add('hidden');
+            showToast('ECU Module Rebooted — All Systems Nominal', 'info');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const bsod = document.getElementById('ecuBlueScreenModal');
+                if (bsod && !bsod.classList.contains('hidden')) {
+                    dismissEcuBlueScreen();
+                }
+            }
+        });
+
+        // Easter Egg 2: Double-Click Car Icon in Bottom T.R.U.E. Card
+        function triggerAdasRadarPulse() {
+            const card = document.getElementById('trueMottoCard');
+            const beam = document.getElementById('adasSweepBeam');
+            const waveContainer = document.getElementById('adasRadarWaveContainer');
+            const windshield = document.getElementById('trueCarWindshield');
+            const sensorBar = document.getElementById('trueCarSensorBar');
+            const subtitle = document.getElementById('trueCardSubtitle');
+
+            playAdasRadarSweepSound();
+
+            // Trigger card cyan border glow
+            card.classList.remove('adas-card-active');
+            void card.offsetWidth;
+            card.classList.add('adas-card-active');
+
+            // Trigger sweeping cyan windshield camera beam
+            beam.classList.remove('hidden', 'adas-camera-beam');
+            void beam.offsetWidth;
+            beam.classList.add('adas-camera-beam');
+
+            // Trigger concentric cyan radar rings
+            waveContainer.innerHTML = `
+                <span class="absolute w-14 h-14 rounded-full border-2 border-cyan-300 adas-radar-wave"></span>
+                <span class="absolute w-14 h-14 rounded-full border-2 border-cyan-400 adas-radar-wave-delayed"></span>
+            `;
+
+            // Highlight windshield & front bumper radar bar in cyan
+            if (windshield) {
+                windshield.setAttribute('fill', '#22d3ee');
+                windshield.setAttribute('fill-opacity', '0.7');
+            }
+            if (sensorBar) {
+                sensorBar.setAttribute('fill', '#22d3ee');
+            }
+            if (subtitle) {
+                subtitle.textContent = 'ADAS RADAR & WINDSHIELD CAMERA CALIBRATED';
+                subtitle.classList.remove('text-[#ff6b4a]');
+                subtitle.classList.add('text-cyan-300');
+            }
+
+            showToast('📡 ADAS Radar & Windshield Camera Sweep: All Targets Aligned!', 'cyan');
+
+            clearTimeout(window._adasResetTimer);
+            window._adasResetTimer = setTimeout(() => {
+                beam.classList.add('hidden');
+                beam.classList.remove('adas-camera-beam');
+                waveContainer.innerHTML = '';
+                if (windshield) {
+                    windshield.setAttribute('fill', '#ff5520');
+                    windshield.setAttribute('fill-opacity', '0.35');
+                }
+                if (sensorBar) {
+                    sensorBar.setAttribute('fill', '#ff5520');
+                }
+                if (subtitle) {
+                    subtitle.textContent = 'Mobile Auto Solutions Core Values';
+                    subtitle.classList.remove('text-cyan-300');
+                    subtitle.classList.add('text-[#ff6b4a]');
+                }
+            }, 1850);
+        }
+
+        // Easter Egg 3: Triple-Click T.R.U.E. Motto in Header
+        function handleHeaderMottoClick(event) {
+            mottoClickCount++;
+            clearTimeout(mottoClickTimer);
+            mottoClickTimer = setTimeout(() => {
+                mottoClickCount = 0;
+            }, 650);
+
+            if (mottoClickCount >= 3 || (event && event.detail === 3)) {
+                mottoClickCount = 0;
+                clearTimeout(mottoClickTimer);
+                currentMottoIndex = (currentMottoIndex + 1) % TRUE_MOTTO_VARIANTS.length;
+                const variant = TRUE_MOTTO_VARIANTS[currentMottoIndex];
+                const mottoEl = document.getElementById('headerTrueMotto');
+                if (mottoEl) {
+                    const partsHtml = variant.words.map(([letter, rest]) =>
+                        `<span class="text-slate-200 font-medium"><strong class="text-[#ff5520]">${letter}</strong>${escapeHtml(rest)}</span>`
+                    ).join('<span class="text-[#783535]">&bull;</span>');
+
+                    mottoEl.innerHTML = `
+                        <span class="font-black tracking-widest text-[#ff5520]">T.R.U.E.</span>
+                        <span class="text-[#783535]">|</span>
+                        ${partsHtml}
+                    `;
+                }
+                showToast(`T.R.U.E. (${variant.label}): ${variant.words.map(w => w.join('')).join(' • ')}`, 'info', 3600);
+            }
+        }
+
+        // Easter Egg 4: Secret OBD-II & Secret Ticket# Codes in Ticket#
+        function handleTicketNumberInput(el) {
+            forceUppercaseInput(el);
+            const val = el.value.trim().toUpperCase();
+            if (SECRET_OBD_CODES[val]) {
+                if (lastTriggeredObdCode !== val) {
+                    lastTriggeredObdCode = val;
+                    showToast(SECRET_OBD_CODES[val], 'warning', 5200);
+                }
+            } else if (SECRET_TICKET_CODES[val]) {
+                if (lastTriggeredObdCode !== val) {
+                    lastTriggeredObdCode = val;
+                    showToast(SECRET_TICKET_CODES[val], 'hud', 5200);
+                }
+            } else {
+                lastTriggeredObdCode = '';
+            }
+        }
+
+        // Easter Egg 5: KPI Shift Milestones (10, 20, 30, 40+ pts)
+        function getCelebratedMilestones(todayKey) {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.MILESTONES);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && parsed.date === todayKey && Array.isArray(parsed.levels))
+                    ? parsed.levels
+                    : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveCelebratedMilestones(todayKey, levels) {
+            localStorage.setItem(STORAGE_KEYS.MILESTONES, JSON.stringify({
+                date: todayKey,
+                levels
+            }));
+        }
+
+        function checkKpiShiftMilestones(currentEarnedPts, triggerCelebration = false) {
+            const todayKey = getLocalDateString(0);
+            const currentTier = Math.floor(currentEarnedPts / 10) * 10;
+            const celebrated = getCelebratedMilestones(todayKey);
+
+            // If points dropped below previously celebrated tiers (e.g., ticket deleted), prune higher tiers
+            const pruned = celebrated.filter(lvl => lvl <= currentTier);
+            if (pruned.length !== celebrated.length) {
+                saveCelebratedMilestones(todayKey, pruned);
+            }
+
+            if (currentTier < 10) return false;
+
+            const uncelebratedTiers = [];
+            for (let lvl = 10; lvl <= currentTier; lvl += 10) {
+                if (!pruned.includes(lvl)) {
+                    uncelebratedTiers.push(lvl);
+                }
+            }
+
+            if (uncelebratedTiers.length > 0) {
+                const updated = [...pruned, ...uncelebratedTiers];
+                saveCelebratedMilestones(todayKey, updated);
+
+                if (triggerCelebration) {
+                    const highestNewMilestone = Math.max(...uncelebratedTiers);
+                    playCelebratoryChime();
+                    const kpiCard = document.getElementById('earnedKpiCard');
+                    if (kpiCard) {
+                        kpiCard.classList.remove('milestone-celebrate');
+                        void kpiCard.offsetWidth;
+                        kpiCard.classList.add('milestone-celebrate');
+                    }
+                    showToast(`🏆 SHIFT MILESTONE UNLOCKED: ${highestNewMilestone}+ KPI Points! Crushing it on the ADAS bay!`, 'milestone', 4800);
+                    return true;
+                }
+            }
+            return false;
+        }
 
         // Date & Rolling Workweek Helpers
         function getLocalDateString(offsetDays = 0) {
@@ -768,6 +1257,14 @@
                 day: 'numeric',
                 year: 'numeric'
             });
+        }
+
+        function formatShortDropdownDate(dateStr) {
+            const dt = parseLocalDate(dateStr);
+            const weekday = dt.toLocaleDateString('en-US', { weekday: 'short' });
+            const month = dt.toLocaleDateString('en-US', { month: 'short' });
+            const day = dt.getDate();
+            return `${weekday} ${month}-${day}`;
         }
 
         function loadWeeklyArchive() {
@@ -914,27 +1411,23 @@
                 const dayOfWeek = dt.getDay();
                 if (dayOfWeek === 0) continue; // Exclude Sunday
 
-                const dayName = dt.toLocaleDateString('en-US', { weekday: 'short' });
                 const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
                 const count = dayTickets.length;
                 const earnedSum = dayTickets.reduce((sum, t) => {
                     const pts = parseFloat(t.earnedPts) || 0;
-                    return (t.status === 'Completed' || t.status === 'InProccess') ? sum + pts : sum;
+                    return (t.status === 'Completed' || t.status === 'InProccess' || t.status === 'Non Billable') ? sum + pts : sum;
                 }, 0);
 
                 weekTotalPts += earnedSum;
                 weekTotalTickets += count;
 
-                const dayBadge = dayOfWeek === 6
-                    ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">Sat</span>`
-                    : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold uppercase">${dayName}</span>`;
+                const dayLabel = i === 0 ? 'Today' : formatShortDropdownDate(dateKey);
 
                 rowsHtml.push(`
                     <div class="px-4 py-3 hover:bg-[#220d0d] transition flex items-center justify-between gap-2">
                         <div>
                             <div class="text-sm font-bold text-white flex items-center gap-2">
-                                ${dayBadge}
-                                <span>${i === 0 ? 'Today' : (i === 1 ? 'Yesterday' : dateKey)}</span>
+                                <span>${dayLabel}</span>
                                 ${i === 0 ? '<span class="px-1.5 py-0.5 rounded bg-[#f03e14]/25 text-[#ff846b] text-[10px] font-extrabold uppercase">Live</span>' : ''}
                             </div>
                             <div class="text-xs text-slate-300 font-mono mt-0.5">
@@ -942,13 +1435,13 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="openWeeklySheetModal('${dateKey}')" ${count === 0 ? 'disabled' : ''} title="View ${dateKey} spreadsheet" class="px-2 py-1.5 rounded-lg bg-[#240e0e] hover:bg-[#381616] disabled:opacity-35 disabled:pointer-events-none text-slate-200 border border-[#592424] text-xs font-bold transition cursor-pointer">
+                            <button type="button" onclick="openWeeklySheetModal('${dateKey}')" ${count === 0 ? 'disabled' : ''} title="View ${dayLabel} spreadsheet" class="px-2 py-1.5 rounded-lg bg-[#240e0e] hover:bg-[#381616] disabled:opacity-35 disabled:pointer-events-none text-slate-200 border border-[#592424] text-xs font-bold transition cursor-pointer">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
-                            <button type="button" onclick="copyDayForSpreadsheet('${dateKey}')" ${count === 0 ? 'disabled' : ''} title="Copy ${dateKey} for Sheets/Excel" class="px-2.5 py-1.5 rounded-lg bg-[#240e0e] hover:bg-[#381616] disabled:opacity-35 disabled:pointer-events-none text-slate-100 border border-[#592424] text-xs font-bold transition cursor-pointer">
+                            <button type="button" onclick="copyDayForSpreadsheet('${dateKey}')" ${count === 0 ? 'disabled' : ''} title="Copy ${dayLabel} for Sheets/Excel" class="px-2.5 py-1.5 rounded-lg bg-[#240e0e] hover:bg-[#381616] disabled:opacity-35 disabled:pointer-events-none text-slate-100 border border-[#592424] text-xs font-bold transition cursor-pointer">
                                 <i class="fa-solid fa-table text-[#ff6b4a] mr-1"></i>Copy
                             </button>
-                            <button type="button" onclick="exportDayCSV('${dateKey}')" ${count === 0 ? 'disabled' : ''} title="Download ${dateKey} CSV" class="px-2 py-1.5 rounded-lg bg-[#240e0e] hover:bg-[#381616] disabled:opacity-35 disabled:pointer-events-none text-slate-100 border border-[#592424] text-xs font-bold transition cursor-pointer">
+                            <button type="button" onclick="exportDayCSV('${dateKey}')" ${count === 0 ? 'disabled' : ''} title="Download ${dayLabel} CSV" class="px-2 py-1.5 rounded-lg bg-[#240e0e] hover:bg-[#381616] disabled:opacity-35 disabled:pointer-events-none text-slate-100 border border-[#592424] text-xs font-bold transition cursor-pointer">
                                 <i class="fa-solid fa-file-csv text-emerald-400"></i>
                             </button>
                         </div>
@@ -981,7 +1474,7 @@
             currentModalSheetRows = rows;
             const totalPts = rows.reduce((sum, t) => {
                 const pts = parseFloat(t.earnedPts) || 0;
-                return (t.status === 'Completed' || t.status === 'InProccess') ? sum + pts : sum;
+                return (t.status === 'Completed' || t.status === 'InProccess' || t.status === 'Non Billable') ? sum + pts : sum;
             }, 0);
             document.getElementById('weeklyModalSubtitle').textContent = `${rows.length} session(s) | ${totalPts.toFixed(2)} Earned KPI Pts`;
 
@@ -1001,7 +1494,7 @@
                             <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(t._shiftDate)}</td>
                             <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${escapeHtml(t.ticketType)}</td>
                             <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(t.ticketNumber)}</td>
-                            <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${escapeHtml(t.vehicleMake)}</td>
+                            <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${escapeHtml(t.vehicleMake)}${t.vehicleModel ? ` <span class="text-slate-300 font-normal">(${escapeHtml(t.vehicleModel)})</span>` : ''}</td>
                             <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(t.vin || '-')}</td>
                             <td class="py-2.5 px-3 text-slate-200">${escapeHtml(svcs.join(', ') || 'Scan Only')}</td>
                             <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${escapeHtml(t.status)}</td>
@@ -1042,7 +1535,7 @@
             const storedDate = localStorage.getItem(STORAGE_KEYS.DATE);
 
             const dateTextEl = document.getElementById('shiftDateText');
-            if (dateTextEl) dateTextEl.textContent = today;
+            if (dateTextEl) dateTextEl.textContent = 'Today';
 
             if (storedDate && storedDate !== today) {
                 try {
@@ -1068,7 +1561,7 @@
                 if (isLiveTick) {
                     resetForm(true);
                     renderTable();
-                    updateDashboard();
+                    updateDashboard(false);
                     showToast('Midnight rollover: Started clean log for ' + today, 'info');
                 }
             } else if (!storedDate) {
@@ -1380,6 +1873,7 @@
                 ticketNumber: document.getElementById('ticketNumber').value,
                 vehicleMake: document.getElementById('vehicleMake').value,
                 customMake: document.getElementById('customMakeInput').value,
+                vehicleModel: document.getElementById('vehicleModel').value,
                 vin: document.getElementById('vinInput').value,
                 status: document.getElementById('ticketStatus').value,
                 visibleServiceSlots,
@@ -1405,6 +1899,7 @@
                     document.getElementById('customMakeInput').classList.remove('hidden');
                     document.getElementById('customMakeInput').value = (draft.customMake || '').toUpperCase();
                 }
+                document.getElementById('vehicleModel').value = (draft.vehicleModel || '').toUpperCase();
                 const vinEl = document.getElementById('vinInput');
                 vinEl.value = (draft.vin || '').toUpperCase();
                 handleVinInput(vinEl);
@@ -1438,6 +1933,7 @@
             const makeSelect = document.getElementById('vehicleMake').value;
             const customMake = document.getElementById('customMakeInput').value.trim().toUpperCase();
             const vehicleMake = makeSelect === 'Other' ? (customMake || 'OTHER') : makeSelect;
+            const vehicleModel = document.getElementById('vehicleModel').value.trim().toUpperCase();
             const vin = document.getElementById('vinInput').value.trim().toUpperCase();
             const status = document.getElementById('ticketStatus').value;
             const earnedPts = parseFloat(document.getElementById('earnedPtsInput').value) || 0;
@@ -1456,6 +1952,7 @@
                 ticketType,
                 ticketNumber,
                 vehicleMake,
+                vehicleModel,
                 makeSelect,
                 makeWeightB,
                 vin,
@@ -1477,17 +1974,23 @@
             if (editingId) {
                 const idx = tickets.findIndex(t => t.id === editingId);
                 if (idx !== -1) tickets[idx] = ticketData;
-                showToast(`Updated Ticket #${ticketNumber}`);
             } else {
                 tickets.push(ticketData);
-                showToast(`Added Ticket #${ticketNumber} (${ticketData.earnedPts.toFixed(2)} pts)`);
             }
 
             saveTickets();
             localStorage.removeItem(STORAGE_KEYS.DRAFT);
             resetForm(true);
             renderTable();
-            updateDashboard();
+            const celebratedMilestone = updateDashboard(true);
+
+            if (!celebratedMilestone) {
+                if (editingId) {
+                    showToast(`Updated Ticket #${ticketNumber}`);
+                } else {
+                    showToast(`Added Ticket #${ticketNumber} (${ticketData.earnedPts.toFixed(2)} pts)`);
+                }
+            }
         }
 
         function resetForm(skipToast = false) {
@@ -1501,6 +2004,7 @@
             document.getElementById('earnedPtsInput').readOnly = true;
             document.getElementById('vinCounter').textContent = '0/17';
             document.getElementById('vinCounter').className = 'text-xs font-mono font-bold text-slate-400';
+            lastTriggeredObdCode = '';
 
             for (let i = 1; i <= 5; i++) {
                 document.getElementById(`service${i}`).value = '';
@@ -1530,6 +2034,8 @@
                 document.getElementById('customMakeInput').classList.remove('hidden');
                 document.getElementById('customMakeInput').value = t.vehicleMake;
             }
+
+            document.getElementById('vehicleModel').value = (t.vehicleModel || '').toUpperCase();
 
             const vinEl = document.getElementById('vinInput');
             vinEl.value = t.vin || '';
@@ -1576,8 +2082,10 @@
 
             saveTickets();
             renderTable();
-            updateDashboard();
-            showToast(`Ticket #${t.ticketNumber} \u2192 ${nextStatus}`);
+            const celebratedMilestone = updateDashboard(true);
+            if (!celebratedMilestone) {
+                showToast(`Ticket #${t.ticketNumber} \u2192 ${nextStatus}`);
+            }
         }
 
         function deleteTicket(id) {
@@ -1590,7 +2098,7 @@
                     tickets = tickets.filter(item => item.id !== id);
                     saveTickets();
                     renderTable();
-                    updateDashboard();
+                    updateDashboard(false);
                     showToast(`Deleted Ticket #${t.ticketNumber}`);
                 }
             );
@@ -1608,14 +2116,78 @@
                     tickets = [];
                     saveTickets();
                     renderTable();
-                    updateDashboard();
+                    updateDashboard(false);
                     showToast('Cleared today\'s log');
                 }
             );
         }
 
-        // Update Top KPI Dashboard Cards
-        function updateDashboard() {
+        // Update Top KPI Dashboard Cards & Check Shift Milestones
+        function handleDailyTargetInput(el) {
+            const raw = el.value.trim();
+            if (raw === '') {
+                localStorage.removeItem(STORAGE_KEYS.DAILY_TARGET);
+            } else {
+                const parsed = Math.max(0, parseFloat(raw) || 0);
+                localStorage.setItem(STORAGE_KEYS.DAILY_TARGET, String(parsed));
+            }
+            const currentEarned = parseFloat(document.getElementById('statEarnedPts').textContent) || 0;
+            updateDailyGoalProgress(currentEarned);
+        }
+
+        function restoreDailyTarget() {
+            const saved = localStorage.getItem(STORAGE_KEYS.DAILY_TARGET);
+            const inputEl = document.getElementById('dailyKpiTargetInput');
+            if (inputEl && saved !== null && saved !== '') {
+                inputEl.value = saved;
+            }
+        }
+
+        function updateDailyGoalProgress(earnedPts) {
+            const inputEl = document.getElementById('dailyKpiTargetInput');
+            const barEl = document.getElementById('dailyGoalProgressBar');
+            const statusEl = document.getElementById('dailyGoalStatusText');
+            const pctBadge = document.getElementById('goalPercentBadge');
+            if (!inputEl || !barEl || !statusEl || !pctBadge) return;
+
+            const target = parseFloat(inputEl.value);
+            if (isNaN(target) || target <= 0) {
+                barEl.style.width = '0%';
+                barEl.className = 'h-full rounded-full bg-gradient-to-r from-[#f03e14] via-[#ff5520] to-amber-400 transition-all duration-500 ease-out';
+                pctBadge.classList.add('hidden');
+                statusEl.className = 'text-xs font-semibold text-slate-400';
+                statusEl.textContent = 'Enter a daily goal above to track progress';
+                return;
+            }
+
+            const rawPct = (earnedPts / target) * 100;
+            const clampedWidth = Math.min(100, Math.max(0, rawPct));
+            const diff = Number((earnedPts - target).toFixed(2));
+
+            pctBadge.classList.remove('hidden');
+            pctBadge.textContent = `${Math.round(rawPct)}%`;
+            barEl.style.width = `${clampedWidth.toFixed(1)}%`;
+
+            if (diff > 0) {
+                barEl.className = 'h-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-cyan-300 transition-all duration-500 ease-out shadow-[0_0_12px_rgba(52,211,153,0.65)]';
+                pctBadge.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+                statusEl.className = 'text-xs font-bold text-emerald-300';
+                statusEl.innerHTML = `<i class="fa-solid fa-fire mr-1 text-amber-300"></i>Goal passed! <strong class="font-mono">+${diff.toFixed(2)} pts</strong> ahead of ${target.toFixed(2)}`;
+            } else if (diff === 0) {
+                barEl.className = 'h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-all duration-500 ease-out';
+                pctBadge.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+                statusEl.className = 'text-xs font-bold text-emerald-300';
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Daily target of <strong class="font-mono">${target.toFixed(2)} pts</strong> reached!`;
+            } else {
+                const remaining = Math.abs(diff);
+                barEl.className = 'h-full rounded-full bg-gradient-to-r from-[#f03e14] via-[#ff5520] to-amber-400 transition-all duration-500 ease-out';
+                pctBadge.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-[#240e0e] border border-[#4a1c1c] text-[#ff846b]';
+                statusEl.className = 'text-xs font-semibold text-slate-300';
+                statusEl.innerHTML = `<strong class="font-mono text-white">${remaining.toFixed(2)} pts</strong> away from <span class="font-mono text-slate-200">${target.toFixed(2)}</span> goal`;
+            }
+        }
+
+        function updateDashboard(allowMilestoneCelebration = false) {
             let earnedPts = 0;
             let completedCount = 0;
             let inProcessCount = 0;
@@ -1629,16 +2201,16 @@
                 if (t.status === 'Completed') {
                     completedCount++;
                     earnedPts += pts;
+                    if (t.ticketType === 'Ivs ticket') ivsCount++;
+                    else scanCount++;
                 } else if (t.status === 'InProccess') {
                     inProcessCount++;
                     earnedPts += pts;
                 } else if (t.status === 'Non Billable') {
                     nonBillableCount++;
                     nonBillablePts += pts;
+                    earnedPts += pts;
                 }
-
-                if (t.ticketType === 'Ivs ticket') ivsCount++;
-                else scanCount++;
             });
 
             document.getElementById('statEarnedPts').textContent = earnedPts.toFixed(2);
@@ -1648,11 +2220,28 @@
             document.getElementById('statNonBillablePts').textContent = `(${nonBillablePts.toFixed(2)} pts)`;
             document.getElementById('statScanCount').textContent = scanCount;
             document.getElementById('statIvsCount').textContent = ivsCount;
+            document.getElementById('statSplitInProcessCount').textContent = inProcessCount;
+            document.getElementById('statSplitNonBillableCount').textContent = nonBillableCount;
+            updateDailyGoalProgress(earnedPts);
 
-            const total = scanCount + ivsCount;
-            const scanPct = total > 0 ? Math.round((scanCount / total) * 100) : 50;
-            document.getElementById('splitBarScan').style.width = `${scanPct}%`;
-            document.getElementById('splitBarIvs').style.width = `${100 - scanPct}%`;
+            const total = scanCount + ivsCount + inProcessCount + nonBillableCount;
+            if (total > 0) {
+                const scanPct = (scanCount / total) * 100;
+                const ivsPct = (ivsCount / total) * 100;
+                const inProcessPct = (inProcessCount / total) * 100;
+                const nonBillablePct = Math.max(0, 100 - scanPct - ivsPct - inProcessPct);
+                document.getElementById('splitBarScan').style.width = `${scanPct.toFixed(1)}%`;
+                document.getElementById('splitBarIvs').style.width = `${ivsPct.toFixed(1)}%`;
+                document.getElementById('splitBarInProcess').style.width = `${inProcessPct.toFixed(1)}%`;
+                document.getElementById('splitBarNonBillable').style.width = `${nonBillablePct.toFixed(1)}%`;
+            } else {
+                document.getElementById('splitBarScan').style.width = '25%';
+                document.getElementById('splitBarIvs').style.width = '25%';
+                document.getElementById('splitBarInProcess').style.width = '25%';
+                document.getElementById('splitBarNonBillable').style.width = '25%';
+            }
+
+            return checkKpiShiftMilestones(earnedPts, allowMilestoneCelebration);
         }
 
         // Render Full-Width Tickets Table
@@ -1666,7 +2255,7 @@
                 if (typeFilter !== 'ALL' && t.ticketType !== typeFilter) return false;
                 if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
                 if (query) {
-                    const hay = `${t.ticketNumber} ${t.vehicleMake} ${t.vin} ${t.service1} ${t.service2} ${t.service3} ${t.service4 || ''} ${t.service5 || ''}`.toUpperCase();
+                    const hay = `${t.ticketNumber} ${t.vehicleMake} ${t.vehicleModel || ''} ${t.vin} ${t.service1} ${t.service2} ${t.service3} ${t.service4 || ''} ${t.service5 || ''}`.toUpperCase();
                     if (!hay.includes(query)) return false;
                 }
                 return true;
@@ -1694,7 +2283,7 @@
 
             tbody.innerHTML = filtered.map((t, index) => {
                 const pts = parseFloat(t.earnedPts) || 0;
-                if (t.status === 'Completed' || t.status === 'InProccess') {
+                if (t.status === 'Completed' || t.status === 'InProccess' || t.status === 'Non Billable') {
                     filteredEarnedSum += pts;
                 }
 
@@ -1733,7 +2322,7 @@
                         <td class="py-3.5 px-4">${typeBadge}</td>
                         <td class="py-3.5 px-4 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(t.ticketNumber)}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="font-bold text-white">${escapeHtml(t.vehicleMake)}</div>
+                            <div class="font-bold text-white">${escapeHtml(t.vehicleMake)}${t.vehicleModel ? ` <span class="text-xs font-semibold text-slate-300">&bull; ${escapeHtml(t.vehicleModel)}</span>` : ''}</div>
                             <div class="text-xs font-mono text-slate-300">${bDisplay}</div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
@@ -1799,6 +2388,14 @@
             return 'Other';
         }
 
+        function extractVehicleModel(cleanVehicleDesc) {
+            // Strip leading 4-digit year (e.g., 2023) and known brand/make prefixes
+            let str = cleanVehicleDesc.replace(/^\b(19|20)\d{2}\b\s*/i, '').trim();
+            const makeRegex = /^(BMW|MINI|CHRYSLER|DODGE|JEEP|RAM|FIAT|ALFA ROMEO|FCA|FORD|LINCOLN|MERCURY|CHEVROLET|CHEVY|GMC|BUICK|CADILLAC|GM|PONTIAC|SATURN|HONDA|ACURA|HYUNDAI|KIA|GENESIS|JAGUAR|LAND ROVER|RANGE ROVER|JLR|MAZDA|MITSUBISHI|NISSAN|INFINITI|SUBARU|TOYOTA|SCION|LEXUS|VOLKSWAGEN|VW|AUDI|PORSCHE|VOLVO)\b[\s-]*/i;
+            str = str.replace(makeRegex, '').trim();
+            return str.toUpperCase();
+        }
+
         function parseAdditionalServicesBlock(reportText, isHondaAcura) {
             const groupedMap = new Map();
             const addMatch = reportText.match(/ADDITIONAL SERVICES:\s*([\s\S]*?)(?:\n[A-Z][A-Z\s]{4,}\n-{3,}|$)/i);
@@ -1839,7 +2436,9 @@
 
             const sessionMatch = rawText.match(/Session:\s*([A-Z0-9-]+)/i);
             if (sessionMatch) {
-                document.getElementById('ticketNumber').value = sessionMatch[1].trim().toUpperCase();
+                const tktEl = document.getElementById('ticketNumber');
+                tktEl.value = sessionMatch[1].trim().toUpperCase();
+                handleTicketNumberInput(tktEl);
             }
 
             const serviceLineMatch = rawText.match(/Service:\s*(.+)/i);
@@ -1870,6 +2469,7 @@
                 const cleanVehicleDesc = vehicleLine.replace(/\([^)]*\)/g, '').trim();
                 detectedMakeGroup = mapRawMakeToGroup(cleanVehicleDesc);
                 document.getElementById('vehicleMake').value = detectedMakeGroup;
+                document.getElementById('vehicleModel').value = extractVehicleModel(cleanVehicleDesc);
 
                 if (detectedMakeGroup === 'Other') {
                     document.getElementById('customMakeInput').classList.remove('hidden');
@@ -1899,162 +2499,11 @@
             showToast(`Auto-filled Ticket #${document.getElementById('ticketNumber').value || 'Report'}`);
         }
 
-        // Spreadsheet Paste-In Importer (Triggered via MAS Logo)
-        function openSpreadsheetImportModal() {
-            document.getElementById('spreadsheetImportModal').classList.remove('hidden');
-            const ta = document.getElementById('spreadsheetImportTextarea');
-            ta.value = '';
-            document.getElementById('replaceExistingOnImport').checked = false;
-            setTimeout(() => ta.focus(), 50);
-        }
-
-        function closeSpreadsheetImportModal() {
-            document.getElementById('spreadsheetImportModal').classList.add('hidden');
-        }
-
-        function splitDelimitedLine(line, delimiter) {
-            if (delimiter === '\t') return line.split('\t').map(c => c.trim());
-            const cells = [];
-            let cur = '';
-            let inQuotes = false;
-            for (let i = 0; i < line.length; i++) {
-                const ch = line[i];
-                if (ch === '"') {
-                    if (inQuotes && line[i + 1] === '"') {
-                        cur += '"';
-                        i++;
-                    } else {
-                        inQuotes = !inQuotes;
-                    }
-                } else if (ch === delimiter && !inQuotes) {
-                    cells.push(cur.trim());
-                    cur = '';
-                } else {
-                    cur += ch;
-                }
-            }
-            cells.push(cur.trim());
-            return cells;
-        }
-
-        function normalizeImportedMake(rawMake) {
-            const upper = String(rawMake || '').trim().toUpperCase();
-            if (!upper) return 'Other';
-            const exactMatch = Object.keys(MAKE_WEIGHTS).find(k => k.toUpperCase() === upper);
-            return exactMatch || mapRawMakeToGroup(upper);
-        }
-
-        function normalizeImportedService(rawSvc, isHondaAcura) {
-            const upper = String(rawSvc || '').trim().toUpperCase();
-            if (!upper) return '';
-            const exact = Object.keys(SERVICE_WEIGHTS).find(k => k.toUpperCase() === upper);
-            const resolved = exact || rawSvc.trim();
-            return (isHondaAcura && resolved.toUpperCase() === 'SAS') ? 'All Sensor Learn' : resolved;
-        }
-
-        function normalizeImportedStatus(rawStatus) {
-            const upper = String(rawStatus || '').trim().toUpperCase();
-            if (upper.includes('NON')) return 'Non Billable';
-            if (upper.includes('PROC')) return 'InProccess';
-            return 'Completed';
-        }
-
-        function importSpreadsheetRows() {
-            const rawText = document.getElementById('spreadsheetImportTextarea').value;
-            if (!rawText.trim()) {
-                showToast('Please paste spreadsheet rows first', 'error');
-                return;
-            }
-
-            const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
-            const replaceExisting = document.getElementById('replaceExistingOnImport').checked;
-            const importedTickets = [];
-
-            lines.forEach((line, idx) => {
-                const delimiter = line.includes('\t') ? '\t' : ',';
-                let cols = splitDelimitedLine(line, delimiter);
-
-                // Skip header row if present
-                const firstTwo = `${cols[0] || ''} ${cols[1] || ''}`.toUpperCase();
-                if (firstTwo.includes('TICKET TYPE') && firstTwo.includes('TICKET')) return;
-
-                // Support optional leading Date column (17 cols) vs standard 16 cols
-                if (cols.length >= 17 && /^\d{4}-\d{2}-\d{2}$/.test(cols[0])) {
-                    cols = cols.slice(1);
-                }
-
-                if (cols.length < 2) return;
-
-                const rawType = (cols[0] || '').toUpperCase();
-                const ticketType = rawType.includes('IVS') ? 'Ivs ticket' : 'Post/Pre scan';
-                const ticketNumber = (cols[1] || '').toUpperCase();
-                if (!ticketNumber) return;
-
-                const rawMake = (cols[2] || '').trim();
-                const matchedMake = normalizeImportedMake(rawMake);
-                const vehicleMake = (matchedMake === 'Other' && rawMake) ? rawMake.toUpperCase() : matchedMake;
-                const isHondaAcura = vehicleMake === 'Honda/Acura';
-                const vin = (cols[3] || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 17);
-
-                const slots = [];
-                for (let s = 0; s < 5; s++) {
-                    const svcName = normalizeImportedService(cols[4 + s * 2] || '', isHondaAcura);
-                    const qtyVal = Math.max(0, parseInt(cols[5 + s * 2], 10) || (svcName ? 1 : 0));
-                    slots.push({ service: svcName, qty: svcName ? qtyVal : 0 });
-                }
-
-                const status = normalizeImportedStatus(cols[14] || 'Completed');
-                const makeWeightB = ticketType === 'Ivs ticket'
-                    ? 0.0
-                    : (MAKE_WEIGHTS[vehicleMake] !== undefined ? MAKE_WEIGHTS[vehicleMake] : 1.0);
-
-                let earnedPts = parseFloat(cols[15]);
-                if (isNaN(earnedPts)) {
-                    if (status === 'Non Billable') {
-                        earnedPts = 0.50;
-                    } else {
-                        const svcSum = slots.reduce((sum, item) => sum + ((SERVICE_WEIGHTS[item.service] || 0) * item.qty), 0);
-                        earnedPts = svcSum + makeWeightB;
-                    }
-                }
-
-                importedTickets.push({
-                    id: 'tkt_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
-                    ticketType,
-                    ticketNumber,
-                    vehicleMake,
-                    makeSelect: MAKE_WEIGHTS[vehicleMake] !== undefined ? vehicleMake : 'Other',
-                    makeWeightB,
-                    vin,
-                    service1: slots[0].service, qty1: slots[0].qty,
-                    service2: slots[1].service, qty2: slots[1].qty,
-                    service3: slots[2].service, qty3: slots[2].qty,
-                    service4: slots[3].service, qty4: slots[3].qty,
-                    service5: slots[4].service, qty5: slots[4].qty,
-                    status,
-                    earnedPts: Number(earnedPts.toFixed(2)),
-                    updatedAt: new Date().toISOString()
-                });
-            });
-
-            if (importedTickets.length === 0) {
-                showToast('No valid ticket rows found in pasted text', 'error');
-                return;
-            }
-
-            tickets = replaceExisting ? importedTickets : [...tickets, ...importedTickets];
-            saveTickets();
-            renderTable();
-            updateDashboard();
-            closeSpreadsheetImportModal();
-            showToast(`Imported ${importedTickets.length} session(s) from spreadsheet!`);
-        }
-
         // Unified Delimited Export Builder (TSV for Sheets/Excel & CSV for Download)
         function buildDelimitedContent(list, delimiter = '\t', includeDateCol = false, fallbackDate = '') {
             const headers = [
                 ...(includeDateCol ? ['Date'] : []),
-                'Ticket Type', 'Ticket#', 'Vehicle Make', 'VIN',
+                'Ticket Type', 'Ticket#', 'Vehicle Make', 'Model', 'VIN',
                 'Service 1', 'Qty 1', 'Service 2', 'Qty 2', 'Service 3', 'Qty 3',
                 'Service 4', 'Qty 4', 'Service 5', 'Qty 5',
                 'Status', 'Earned KPI Pts'
@@ -2075,6 +2524,7 @@
                     t.ticketType || '',
                     t.ticketNumber || '',
                     t.vehicleMake || '',
+                    t.vehicleModel || '',
                     t.vin || '',
                     t.service1 || '', t.qty1 || 0,
                     t.service2 || '', t.qty2 || 0,
@@ -2167,7 +2617,10 @@
         };
 
         function openPieChartModal() {
+            populatePieChartScopeOptions();
             document.getElementById('pieChartScope').value = 'TODAY';
+            document.getElementById('pieCustomDaysPanel').classList.add('hidden');
+            updatePieCustomToggleBtnStyle(false);
             renderKpiPieChart();
             document.getElementById('pieChartModal').classList.remove('hidden');
         }
@@ -2176,13 +2629,179 @@
             document.getElementById('pieChartModal').classList.add('hidden');
         }
 
+        let selectedPieCustomDates = new Set();
+
+        function populatePieChartScopeOptions() {
+            const scopeEl = document.getElementById('pieChartScope');
+            if (!scopeEl) return;
+
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+            const workweekRows = getWorkweekRows(archive);
+
+            const options = [
+                `<option value="TODAY">Today's Log (${tickets.length} session${tickets.length === 1 ? '' : 's'})</option>`,
+                `<option value="WEEK">Mon\u2013Sat Workweek (${workweekRows.length} session${workweekRows.length === 1 ? '' : 's'})</option>`
+            ];
+
+            for (let i = 1; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                const dt = parseLocalDate(dateKey);
+                if (dt.getDay() === 0) continue; // Skip Sunday
+                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                const label = i === 1 ? `Yesterday (${formatShortDropdownDate(dateKey)})` : formatShortDropdownDate(dateKey);
+                options.push(`<option value="${dateKey}">${label} (${dayTickets.length} session${dayTickets.length === 1 ? '' : 's'})</option>`);
+            }
+
+            options.push(`<option value="CUSTOM">Custom Days Selection...</option>`);
+            scopeEl.innerHTML = options.join('');
+        }
+
+        function updatePieCustomToggleBtnStyle(isActive) {
+            const btn = document.getElementById('pieCustomDaysToggleBtn');
+            if (!btn) return;
+            btn.className = isActive
+                ? 'px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] text-white border border-[#ff7a4d] text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer shadow'
+                : 'px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+        }
+
+        function togglePieCustomDaysPanel() {
+            const panel = document.getElementById('pieCustomDaysPanel');
+            const scopeEl = document.getElementById('pieChartScope');
+            if (!panel || !scopeEl) return;
+
+            const willOpen = panel.classList.contains('hidden');
+            if (willOpen) {
+                if (selectedPieCustomDates.size === 0) {
+                    const currentVal = scopeEl.value;
+                    if (currentVal && currentVal !== 'WEEK' && currentVal !== 'CUSTOM') {
+                        selectedPieCustomDates.add(currentVal === 'TODAY' ? getLocalDateString(0) : currentVal);
+                    } else {
+                        selectedPieCustomDates.add(getLocalDateString(0));
+                    }
+                }
+                scopeEl.value = 'CUSTOM';
+                panel.classList.remove('hidden');
+                updatePieCustomToggleBtnStyle(true);
+                renderPieCustomDaysChips();
+                renderKpiPieChart();
+            } else {
+                panel.classList.add('hidden');
+                updatePieCustomToggleBtnStyle(false);
+                if (scopeEl.value === 'CUSTOM') {
+                    scopeEl.value = 'TODAY';
+                    renderKpiPieChart();
+                }
+            }
+        }
+
+        function handlePieChartScopeChange() {
+            const scopeEl = document.getElementById('pieChartScope');
+            const panel = document.getElementById('pieCustomDaysPanel');
+            if (!scopeEl || !panel) return;
+
+            if (scopeEl.value === 'CUSTOM') {
+                if (selectedPieCustomDates.size === 0) {
+                    selectedPieCustomDates.add(getLocalDateString(0));
+                }
+                panel.classList.remove('hidden');
+                updatePieCustomToggleBtnStyle(true);
+                renderPieCustomDaysChips();
+            } else {
+                panel.classList.add('hidden');
+                updatePieCustomToggleBtnStyle(false);
+            }
+            renderKpiPieChart();
+        }
+
+        function toggleSinglePieCustomDay(dateKey) {
+            if (selectedPieCustomDates.has(dateKey)) {
+                selectedPieCustomDates.delete(dateKey);
+            } else {
+                selectedPieCustomDates.add(dateKey);
+            }
+            renderPieCustomDaysChips();
+            renderKpiPieChart();
+        }
+
+        function selectAllPieCustomDays() {
+            selectedPieCustomDates.clear();
+            for (let i = 0; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                if (parseLocalDate(dateKey).getDay() === 0) continue;
+                selectedPieCustomDates.add(dateKey);
+            }
+            renderPieCustomDaysChips();
+            renderKpiPieChart();
+        }
+
+        function clearPieCustomDays() {
+            selectedPieCustomDates.clear();
+            renderPieCustomDaysChips();
+            renderKpiPieChart();
+        }
+
+        function renderPieCustomDaysChips() {
+            const container = document.getElementById('pieCustomDaysChips');
+            if (!container) return;
+
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+            const chips = [];
+
+            for (let i = 0; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                const dt = parseLocalDate(dateKey);
+                if (dt.getDay() === 0) continue; // Exclude Sunday
+
+                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                const isSelected = selectedPieCustomDates.has(dateKey);
+                const label = i === 0 ? 'Today' : formatShortDropdownDate(dateKey);
+
+                chips.push(`
+                    <button type="button" onclick="toggleSinglePieCustomDay('${dateKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer ${
+                        isSelected
+                            ? 'bg-[#f03e14]/25 border-[#ff5520] text-white shadow-sm'
+                            : 'bg-[#1c0909] border-[#3d1717] text-slate-400 hover:text-slate-200 hover:border-[#592424]'
+                    }">
+                        <i class="fa-solid ${isSelected ? 'fa-square-check text-[#ff5520]' : 'fa-square text-slate-600'}"></i>
+                        <span>${label}</span>
+                        <span class="font-mono text-[11px] opacity-80">(${dayTickets.length})</span>
+                    </button>
+                `);
+            }
+
+            container.innerHTML = chips.join('');
+        }
+
         function renderKpiPieChart() {
-            const scope = document.getElementById('pieChartScope').value;
+            const scopeEl = document.getElementById('pieChartScope');
+            const scope = scopeEl ? scopeEl.value : 'TODAY';
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+
             let sourceTickets = tickets;
+            let scopeLabel = `Today's Shift Breakdown`;
+
             if (scope === 'WEEK') {
-                const archive = loadWeeklyArchive();
-                archive[getLocalDateString(0)] = tickets;
                 sourceTickets = getWorkweekRows(archive);
+                scopeLabel = `Mon\u2013Sat Workweek Breakdown`;
+            } else if (scope === 'CUSTOM') {
+                sourceTickets = [];
+                const orderedLabels = [];
+                for (let i = 6; i >= 0; i--) {
+                    const dateKey = getLocalDateString(-i);
+                    if (!selectedPieCustomDates.has(dateKey)) continue;
+                    const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                    sourceTickets.push(...dayTickets);
+                    orderedLabels.push(i === 0 ? 'Today' : formatShortDropdownDate(dateKey));
+                }
+                scopeLabel = orderedLabels.length > 0
+                    ? `Custom Days (${orderedLabels.join(' + ')})`
+                    : `Custom Days (None Selected)`;
+            } else if (scope !== 'TODAY') {
+                sourceTickets = Array.isArray(archive[scope]) ? archive[scope] : [];
+                scopeLabel = `${formatShortDropdownDate(scope)} Breakdown`;
             }
 
             const totalsMap = new Map();
@@ -2195,7 +2814,7 @@
             sourceTickets.forEach(t => {
                 const earned = parseFloat(t.earnedPts) || 0;
                 if (t.status === 'Non Billable') {
-                    addPts('Non Billable (0.50 ea)', earned);
+                    addPts('Non Billable (0.50 ea)', earned > 0 ? earned : 0.50);
                     return;
                 }
                 if (t.status !== 'Completed' && t.status !== 'InProccess') return;
@@ -2234,9 +2853,7 @@
             const svgContainer = document.getElementById('kpiPieSvgContainer');
             const legendContainer = document.getElementById('kpiPieLegendList');
 
-            document.getElementById('pieChartSubtitle').textContent = scope === 'WEEK'
-                ? `Mon\u2013Sat Workweek Breakdown (${sourceTickets.length} session${sourceTickets.length === 1 ? '' : 's'})`
-                : `Today's Shift Breakdown (${sourceTickets.length} session${sourceTickets.length === 1 ? '' : 's'})`;
+            document.getElementById('pieChartSubtitle').textContent = `${scopeLabel} (${sourceTickets.length} session${sourceTickets.length === 1 ? '' : 's'})`;
 
             if (grandTotal <= 0 || entries.length === 0) {
                 svgContainer.innerHTML = `
@@ -2247,7 +2864,7 @@
                 `;
                 legendContainer.innerHTML = `
                     <div class="p-6 rounded-xl bg-[#120606] border border-[#3d1717] text-center text-sm text-slate-400">
-                        Log a session to see how your KPI points break down across Scan Weight (B), ADAS 1/2/3, SWS, SAS, and other operations.
+                        Select one or more days with logged sessions to see how your KPI points break down across Scan Weight (B), ADAS 1/2/3, SWS, SAS, and other operations.
                     </div>
                 `;
                 return;
@@ -2309,23 +2926,42 @@
         }
 
         // Toast Notification
-        function showToast(message, type = 'success') {
+        function showToast(message, type = 'success', durationMs = 3200) {
             const toast = document.getElementById('toastNotification');
+            const boxEl = document.getElementById('toastBox');
             const msgEl = document.getElementById('toastMessage');
             const iconEl = document.getElementById('toastIcon');
 
             msgEl.textContent = message;
-            iconEl.className = type === 'error'
-                ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
-                : (type === 'info'
-                    ? 'fa-solid fa-circle-info text-sky-400 text-lg'
-                    : 'fa-solid fa-circle-check text-[#ff5520] text-lg');
+
+            if (type === 'error') {
+                boxEl.className = 'px-4 py-3 rounded-xl bg-[#190a0a] border border-rose-500/70 shadow-2xl flex items-center gap-3';
+                iconEl.className = 'fa-solid fa-circle-exclamation text-rose-400 text-lg shrink-0';
+            } else if (type === 'warning') {
+                boxEl.className = 'px-4 py-3 rounded-xl bg-[#1f1206] border border-amber-400/75 shadow-2xl flex items-center gap-3';
+                iconEl.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-lg shrink-0';
+            } else if (type === 'cyan') {
+                boxEl.className = 'px-4 py-3 rounded-xl bg-[#071921] border border-cyan-400/75 shadow-2xl flex items-center gap-3';
+                iconEl.className = 'fa-solid fa-satellite-dish text-cyan-300 text-lg shrink-0';
+            } else if (type === 'hud') {
+                boxEl.className = 'px-4 py-3 rounded-xl bg-[#061812] border border-emerald-400/80 shadow-2xl shadow-emerald-950/80 flex items-center gap-3 font-mono';
+                iconEl.className = 'fa-solid fa-microchip text-emerald-300 text-lg shrink-0';
+            } else if (type === 'milestone') {
+                boxEl.className = 'px-4 py-3 rounded-xl bg-gradient-to-r from-[#2b1206] to-[#190a0a] border border-amber-400 shadow-2xl flex items-center gap-3';
+                iconEl.className = 'fa-solid fa-trophy text-amber-300 text-lg shrink-0';
+            } else if (type === 'info') {
+                boxEl.className = 'px-4 py-3 rounded-xl bg-[#190a0a] border border-sky-400/60 shadow-2xl flex items-center gap-3';
+                iconEl.className = 'fa-solid fa-circle-info text-sky-400 text-lg shrink-0';
+            } else {
+                boxEl.className = 'px-4 py-3 rounded-xl bg-[#190a0a] border border-[#ff5520]/60 shadow-2xl flex items-center gap-3';
+                iconEl.className = 'fa-solid fa-circle-check text-[#ff5520] text-lg shrink-0';
+            }
 
             toast.classList.remove('translate-y-24', 'opacity-0');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('translate-y-24', 'opacity-0');
-            }, 3200);
+            }, durationMs);
         }
 
         function escapeHtml(str) {
@@ -2343,7 +2979,7 @@
                 checkMidnightRollover(false);
                 loadTickets();
                 renderTable();
-                updateDashboard();
+                updateDashboard(false);
                 renderWeeklyDropdownList();
             }
         });
@@ -2361,13 +2997,14 @@
         // Initialize Application on Load
         document.addEventListener('DOMContentLoaded', () => {
             initializeServiceOptions();
+            restoreDailyTarget();
             checkMidnightRollover(false);
             loadTickets();
             syncWeeklyArchive(getLocalDateString(0), tickets);
             restoreDraft();
             recalculateKPI();
             renderTable();
-            updateDashboard();
+            updateDashboard(false);
             renderWeeklyDropdownList();
 
             if (navigator.storage && navigator.storage.persist) {
