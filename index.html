@@ -358,6 +358,10 @@
                         <i class="fa-solid fa-chart-pie text-[#ff5520]"></i>
                         <span>KPI Breakdown</span>
                     </button>
+                    <button type="button" onclick="openMakeMixModal()" class="px-3.5 py-2 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-car-side text-cyan-400"></i>
+                        <span>Make Mix</span>
+                    </button>
                 </div>
             </div>
 
@@ -422,7 +426,7 @@
                     </div>
 
                     <div class="lg:col-span-2">
-                        <label for="vehicleModel" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Model <span class="text-slate-400 font-semibold normal-case">(Opt)</span></label>
+                        <label for="vehicleModel" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Model <span class="text-slate-400 font-normal normal-case">(Opt)</span></label>
                         <input type="text" id="vehicleModel" oninput="forceUppercaseInput(this)" placeholder="ACCORD / F-150" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-semibold text-sm outline-none">
                     </div>
 
@@ -556,7 +560,7 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Ticket#, Make, VIN..." class="pl-8 pr-3 py-2 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white text-xs sm:text-sm outline-none">
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Ticket#, Make, Model, VIN..." class="pl-8 pr-3 py-2 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white text-xs sm:text-sm outline-none">
                     </div>
 
                     <select id="filterType" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs sm:text-sm font-semibold outline-none">
@@ -780,6 +784,62 @@
 
                 <!-- Legend & Exact Point Breakdown -->
                 <div class="md:col-span-7 space-y-2.5" id="kpiPieLegendList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Make Mix Chart Modal -->
+    <div id="makeMixModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#190a0a] border border-[#592424] shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-car-side text-cyan-400"></i>
+                        <span>Vehicle Make Mix Breakdown</span>
+                    </h3>
+                    <p id="makeMixSubtitle" class="text-xs text-slate-300 mt-0.5">Vehicle brand distribution across your selected shift(s)</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-[#120707] border border-[#592424] p-0.5 text-xs font-bold">
+                        <button type="button" id="makeMixMetricCountBtn" onclick="setMakeMixMetric('COUNT')" class="px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer">Tickets</button>
+                        <button type="button" id="makeMixMetricPtsBtn" onclick="setMakeMixMetric('PTS')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">KPI Pts</button>
+                    </div>
+                    <select id="makeMixScope" onchange="handleMakeMixScopeChange()" class="px-3 py-1.5 rounded-xl bg-[#120707] border border-[#592424] text-white text-xs sm:text-sm font-bold outline-none">
+                        <option value="TODAY">Today's Log (Live)</option>
+                        <option value="WEEK">Mon&ndash;Sat Workweek</option>
+                    </select>
+                    <button type="button" id="makeMixCustomDaysToggleBtn" onclick="toggleMakeMixCustomDaysPanel()" class="px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-calendar-check text-cyan-400"></i>
+                        <span>Custom Days</span>
+                    </button>
+                    <button type="button" onclick="closeMakeMixModal()" class="ml-1 text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+                </div>
+            </div>
+
+            <!-- Multi-Day Custom Picker Bar for Make Mix -->
+            <div id="makeMixCustomDaysPanel" class="hidden px-6 py-3 bg-[#140707] border-b border-[#4a1c1c] space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                        <i class="fa-solid fa-sliders mr-1"></i>Select Days to Combine:
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="selectAllMakeMixCustomDays()" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] text-[11px] font-bold transition cursor-pointer">Select All</button>
+                        <button type="button" onclick="clearMakeMixCustomDays()" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] text-[11px] font-bold transition cursor-pointer">Clear</button>
+                    </div>
+                </div>
+                <div id="makeMixCustomDaysChips" class="flex flex-wrap gap-2">
+                    <!-- Populated dynamically with Mon–Sat day toggle buttons -->
+                </div>
+            </div>
+
+            <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- Interactive SVG Donut Chart -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center">
+                    <div id="makeMixSvgContainer" class="w-64 h-64 sm:w-72 sm:h-72 relative flex items-center justify-center"></div>
+                </div>
+
+                <!-- Ranked Make Mix Bars & Counts -->
+                <div class="md:col-span-7 space-y-2.5" id="makeMixLegendList"></div>
             </div>
         </div>
     </div>
@@ -2919,6 +2979,340 @@
                         <div class="flex items-center gap-3 shrink-0 font-mono">
                             <span class="text-xs font-bold text-slate-300 bg-[#220d0d] px-2 py-0.5 rounded">${pct}%</span>
                             <span class="text-sm font-black text-white w-20 text-right">${item.pts.toFixed(2)} pts</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Vehicle Make Mix Chart Modal
+        const MAKE_MIX_COLORS = {
+            'BMW/Mini': '#38bdf8',
+            'FCA': '#f97316',
+            'Ford/Lincoln': '#3b82f6',
+            'GM': '#eab308',
+            'Honda/Acura': '#ef4444',
+            'Hyundai/KIA/Genesis': '#14b8a6',
+            'JLR': '#10b981',
+            'Mazda': '#f43f5e',
+            'Mitsubishi': '#ec4899',
+            'Nissan/Infiniti': '#a855f7',
+            'Subaru': '#06b6d4',
+            'Toyota/Scion/Lexus': '#ff5520',
+            'VW/Audi': '#6366f1',
+            'Volvo': '#84cc16',
+            'Other': '#94a3b8'
+        };
+
+        let selectedMakeMixCustomDates = new Set();
+        let makeMixMetric = 'COUNT'; // 'COUNT' or 'PTS'
+
+        function openMakeMixModal() {
+            populateMakeMixScopeOptions();
+            document.getElementById('makeMixScope').value = 'TODAY';
+            document.getElementById('makeMixCustomDaysPanel').classList.add('hidden');
+            updateMakeMixCustomToggleBtnStyle(false);
+            setMakeMixMetric(makeMixMetric, false);
+            renderMakeMixChart();
+            document.getElementById('makeMixModal').classList.remove('hidden');
+        }
+
+        function closeMakeMixModal() {
+            document.getElementById('makeMixModal').classList.add('hidden');
+        }
+
+        function setMakeMixMetric(metric, shouldRender = true) {
+            makeMixMetric = metric === 'PTS' ? 'PTS' : 'COUNT';
+            const countBtn = document.getElementById('makeMixMetricCountBtn');
+            const ptsBtn = document.getElementById('makeMixMetricPtsBtn');
+            if (countBtn && ptsBtn) {
+                countBtn.className = makeMixMetric === 'COUNT'
+                    ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
+                    : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+                ptsBtn.className = makeMixMetric === 'PTS'
+                    ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
+                    : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+            }
+            if (shouldRender) renderMakeMixChart();
+        }
+
+        function populateMakeMixScopeOptions() {
+            const scopeEl = document.getElementById('makeMixScope');
+            if (!scopeEl) return;
+
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+            const workweekRows = getWorkweekRows(archive);
+
+            const options = [
+                `<option value="TODAY">Today's Log (Live &bull; ${tickets.length})</option>`,
+                `<option value="WEEK">Mon\u2013Sat Workweek (${workweekRows.length})</option>`
+            ];
+
+            for (let i = 1; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                const dt = parseLocalDate(dateKey);
+                if (dt.getDay() === 0) continue;
+                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                const label = i === 1 ? `Yesterday (${formatShortDropdownDate(dateKey)})` : formatShortDropdownDate(dateKey);
+                options.push(`<option value="${dateKey}">${label} (${dayTickets.length})</option>`);
+            }
+
+            options.push(`<option value="CUSTOM">Custom Days Selection...</option>`);
+            scopeEl.innerHTML = options.join('');
+        }
+
+        function updateMakeMixCustomToggleBtnStyle(isActive) {
+            const btn = document.getElementById('makeMixCustomDaysToggleBtn');
+            if (!btn) return;
+            btn.className = isActive
+                ? 'px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-700 text-white border border-cyan-300 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer shadow'
+                : 'px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+        }
+
+        function toggleMakeMixCustomDaysPanel() {
+            const panel = document.getElementById('makeMixCustomDaysPanel');
+            const scopeEl = document.getElementById('makeMixScope');
+            if (!panel || !scopeEl) return;
+
+            const willOpen = panel.classList.contains('hidden');
+            if (willOpen) {
+                if (selectedMakeMixCustomDates.size === 0) {
+                    const currentVal = scopeEl.value;
+                    if (currentVal && currentVal !== 'WEEK' && currentVal !== 'CUSTOM') {
+                        selectedMakeMixCustomDates.add(currentVal === 'TODAY' ? getLocalDateString(0) : currentVal);
+                    } else {
+                        selectedMakeMixCustomDates.add(getLocalDateString(0));
+                    }
+                }
+                scopeEl.value = 'CUSTOM';
+                panel.classList.remove('hidden');
+                updateMakeMixCustomToggleBtnStyle(true);
+                renderMakeMixCustomDaysChips();
+                renderMakeMixChart();
+            } else {
+                panel.classList.add('hidden');
+                updateMakeMixCustomToggleBtnStyle(false);
+                if (scopeEl.value === 'CUSTOM') {
+                    scopeEl.value = 'TODAY';
+                    renderMakeMixChart();
+                }
+            }
+        }
+
+        function handleMakeMixScopeChange() {
+            const scopeEl = document.getElementById('makeMixScope');
+            const panel = document.getElementById('makeMixCustomDaysPanel');
+            if (!scopeEl || !panel) return;
+
+            if (scopeEl.value === 'CUSTOM') {
+                if (selectedMakeMixCustomDates.size === 0) {
+                    selectedMakeMixCustomDates.add(getLocalDateString(0));
+                }
+                panel.classList.remove('hidden');
+                updateMakeMixCustomToggleBtnStyle(true);
+                renderMakeMixCustomDaysChips();
+            } else {
+                panel.classList.add('hidden');
+                updateMakeMixCustomToggleBtnStyle(false);
+            }
+            renderMakeMixChart();
+        }
+
+        function toggleSingleMakeMixCustomDay(dateKey) {
+            if (selectedMakeMixCustomDates.has(dateKey)) {
+                selectedMakeMixCustomDates.delete(dateKey);
+            } else {
+                selectedMakeMixCustomDates.add(dateKey);
+            }
+            renderMakeMixCustomDaysChips();
+            renderMakeMixChart();
+        }
+
+        function selectAllMakeMixCustomDays() {
+            selectedMakeMixCustomDates.clear();
+            for (let i = 0; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                if (parseLocalDate(dateKey).getDay() === 0) continue;
+                selectedMakeMixCustomDates.add(dateKey);
+            }
+            renderMakeMixCustomDaysChips();
+            renderMakeMixChart();
+        }
+
+        function clearMakeMixCustomDays() {
+            selectedMakeMixCustomDates.clear();
+            renderMakeMixCustomDaysChips();
+            renderMakeMixChart();
+        }
+
+        function renderMakeMixCustomDaysChips() {
+            const container = document.getElementById('makeMixCustomDaysChips');
+            if (!container) return;
+
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+            const chips = [];
+
+            for (let i = 0; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                const dt = parseLocalDate(dateKey);
+                if (dt.getDay() === 0) continue;
+
+                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                const isSelected = selectedMakeMixCustomDates.has(dateKey);
+                const label = i === 0 ? 'Today (Live)' : formatShortDropdownDate(dateKey);
+
+                chips.push(`
+                    <button type="button" onclick="toggleSingleMakeMixCustomDay('${dateKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer ${
+                        isSelected
+                            ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-sm'
+                            : 'bg-[#1c0909] border-[#3d1717] text-slate-400 hover:text-slate-200 hover:border-[#592424]'
+                    }">
+                        <i class="fa-solid ${isSelected ? 'fa-square-check text-cyan-400' : 'fa-square text-slate-600'}"></i>
+                        <span>${label}</span>
+                        <span class="font-mono text-[11px] opacity-80">(${dayTickets.length})</span>
+                    </button>
+                `);
+            }
+
+            container.innerHTML = chips.join('');
+        }
+
+        function renderMakeMixChart() {
+            const scopeEl = document.getElementById('makeMixScope');
+            const scope = scopeEl ? scopeEl.value : 'TODAY';
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+
+            let sourceTickets = tickets;
+            let scopeLabel = `Today's Live Shift`;
+
+            if (scope === 'WEEK') {
+                sourceTickets = getWorkweekRows(archive);
+                scopeLabel = `Mon\u2013Sat Workweek`;
+            } else if (scope === 'CUSTOM') {
+                sourceTickets = [];
+                const orderedLabels = [];
+                for (let i = 6; i >= 0; i--) {
+                    const dateKey = getLocalDateString(-i);
+                    if (!selectedMakeMixCustomDates.has(dateKey)) continue;
+                    const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                    sourceTickets.push(...dayTickets);
+                    orderedLabels.push(i === 0 ? 'Today' : formatShortDropdownDate(dateKey));
+                }
+                scopeLabel = orderedLabels.length > 0
+                    ? `Custom Range (${orderedLabels.join(' + ')})`
+                    : `Custom Range (None Selected)`;
+            } else if (scope !== 'TODAY') {
+                sourceTickets = Array.isArray(archive[scope]) ? archive[scope] : [];
+                scopeLabel = `${formatShortDropdownDate(scope)}`;
+            }
+
+            const makeMap = new Map();
+            sourceTickets.forEach(t => {
+                const rawMake = (t.vehicleMake || 'Other').trim();
+                const groupKey = MAKE_MIX_COLORS[rawMake] ? rawMake : (t.makeSelect && MAKE_MIX_COLORS[t.makeSelect] ? t.makeSelect : rawMake);
+                const pts = parseFloat(t.earnedPts) || 0;
+                const existing = makeMap.get(groupKey) || { label: groupKey, count: 0, pts: 0 };
+                existing.count += 1;
+                existing.pts = Number((existing.pts + pts).toFixed(2));
+                makeMap.set(groupKey, existing);
+            });
+
+            const fallbackPalette = ['#38bdf8', '#ff5520', '#10b981', '#a855f7', '#f59e0b', '#ec4899', '#14b8a6', '#6366f1'];
+            const entries = Array.from(makeMap.values())
+                .map((item, idx) => ({
+                    ...item,
+                    val: makeMixMetric === 'PTS' ? item.pts : item.count,
+                    color: MAKE_MIX_COLORS[item.label] || fallbackPalette[idx % fallbackPalette.length]
+                }))
+                .filter(item => item.val > 0)
+                .sort((a, b) => b.val - a.val || b.count - a.count);
+
+            const grandTotal = entries.reduce((sum, item) => sum + item.val, 0);
+            const svgContainer = document.getElementById('makeMixSvgContainer');
+            const legendContainer = document.getElementById('makeMixLegendList');
+
+            document.getElementById('makeMixSubtitle').textContent = `${scopeLabel} \u2022 ${sourceTickets.length} vehicle${sourceTickets.length === 1 ? '' : 's'} across ${entries.length} make${entries.length === 1 ? '' : 's'}`;
+
+            if (grandTotal <= 0 || entries.length === 0) {
+                svgContainer.innerHTML = `
+                    <div class="w-56 h-56 rounded-full border-4 border-dashed border-[#4a1c1c] flex flex-col items-center justify-center text-center p-4">
+                        <i class="fa-solid fa-car-side text-3xl text-slate-500 mb-2"></i>
+                        <span class="text-sm font-bold text-slate-300">No vehicles logged</span>
+                    </div>
+                `;
+                legendContainer.innerHTML = `
+                    <div class="p-6 rounded-xl bg-[#120606] border border-[#3d1717] text-center text-sm text-slate-400">
+                        Select one or more days with logged tickets to see your vehicle make mix by volume and KPI points.
+                    </div>
+                `;
+                return;
+            }
+
+            const radius = 82;
+            const circumference = 2 * Math.PI * radius;
+            let cumulativeFraction = 0;
+
+            const slicesSvg = entries.map(item => {
+                const fraction = item.val / grandTotal;
+                const dashLength = fraction * circumference;
+                const dashOffset = -cumulativeFraction * circumference;
+                cumulativeFraction += fraction;
+                const metricStr = makeMixMetric === 'PTS' ? `${item.pts.toFixed(2)} pts` : `${item.count} tkt${item.count === 1 ? '' : 's'}`;
+                return `
+                    <circle
+                        r="${radius}"
+                        cx="110"
+                        cy="110"
+                        fill="transparent"
+                        stroke="${item.color}"
+                        stroke-width="34"
+                        stroke-dasharray="${dashLength} ${circumference}"
+                        stroke-dashoffset="${dashOffset}"
+                        class="transition-all duration-300 hover:opacity-85"
+                    >
+                        <title>${escapeHtml(item.label)}: ${metricStr} (${(fraction * 100).toFixed(1)}%)</title>
+                    </circle>
+                `;
+            }).join('');
+
+            const centerTopLabel = makeMixMetric === 'PTS' ? 'Total KPI' : 'Vehicles';
+            const centerMainVal = makeMixMetric === 'PTS' ? grandTotal.toFixed(2) : String(grandTotal);
+            const centerSubVal = makeMixMetric === 'PTS' ? 'pts' : `${entries.length} make${entries.length === 1 ? '' : 's'}`;
+
+            svgContainer.innerHTML = `
+                <svg viewBox="0 0 220 220" class="w-full h-full -rotate-90 drop-shadow-xl">
+                    <circle r="${radius}" cx="110" cy="110" fill="transparent" stroke="#240e0e" stroke-width="34" />
+                    ${slicesSvg}
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${centerTopLabel}</span>
+                    <span class="text-2xl sm:text-3xl font-black font-mono text-white">${centerMainVal}</span>
+                    <span class="text-xs font-bold text-cyan-300">${centerSubVal}</span>
+                </div>
+            `;
+
+            legendContainer.innerHTML = entries.map(item => {
+                const pct = ((item.val / grandTotal) * 100).toFixed(1);
+                const weightTag = MAKE_WEIGHTS[item.label] !== undefined ? `B=${MAKE_WEIGHTS[item.label].toFixed(1)}` : '';
+                return `
+                    <div class="px-4 py-2.5 rounded-xl bg-[#120606] border border-[#3d1717] space-y-1.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
+                                <span class="font-bold text-sm text-white truncate">${escapeHtml(item.label)}</span>
+                                ${weightTag ? `<span class="text-[11px] font-mono text-slate-400">${weightTag}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0 font-mono">
+                                <span class="text-xs font-bold text-slate-300 bg-[#220d0d] px-2 py-0.5 rounded">${pct}%</span>
+                                <span class="text-xs sm:text-sm font-black text-white">${item.count} tkt${item.count === 1 ? '' : 's'}</span>
+                                <span class="text-xs font-bold text-[#ff6b4a] w-16 text-right">${item.pts.toFixed(2)}p</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-[#240e0e] overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${item.color}"></div>
                         </div>
                     </div>
                 `;
