@@ -335,6 +335,91 @@
             </div>
         </section>
 
+        <!-- Service Operation Counts Card (ADAS 1, ADAS 2, ADAS 3, SWS, SAS, All Sensor Learn) -->
+        <section id="serviceCountCard" class="rounded-2xl bg-[#190a0a]/95 border border-[#4a1c1c] p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#3d1717]">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-[#f03e14]/15 border border-[#f03e14]/40 flex items-center justify-center text-[#ff6b4a]">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </span>
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Service Operation Counts</h2>
+                            <span id="serviceCountTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[#240e0e] border border-[#592424] text-[#ff846b] font-mono text-xs font-bold">0 Total Ops</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">Live quantity tally across ADAS calibrations &amp; sensor resets</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-[#100505] border border-[#592424] p-0.5 text-xs font-bold">
+                        <button type="button" id="svcScopeTodayBtn" onclick="setServiceCountScope('TODAY')" class="px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer">Today</button>
+                        <button type="button" id="svcScopeWeekBtn" onclick="setServiceCountScope('WEEK')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">Mon&ndash;Sat</button>
+                    </div>
+                    <select id="serviceCountStatusFilter" onchange="updateServiceCountsCard()" title="Filter service counts by ticket status" class="px-3 py-1.5 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs font-bold outline-none cursor-pointer">
+                        <option value="ACTIVE">Active (Earned)</option>
+                        <option value="ALL">All Logged</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <!-- ADAS 1 -->
+                <div class="p-3.5 rounded-xl bg-[#120606] border border-[#3d1717] hover:border-sky-400/50 transition flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">ADAS 1</span>
+                        <span class="text-[11px] font-mono text-slate-400">1.0 pt</span>
+                    </div>
+                    <div id="svcCountAdas1" class="mt-2 text-2xl sm:text-3xl font-black font-mono text-white">0</div>
+                </div>
+
+                <!-- ADAS 2 -->
+                <div class="p-3.5 rounded-xl bg-[#120606] border border-[#3d1717] hover:border-emerald-400/50 transition flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">ADAS 2</span>
+                        <span class="text-[11px] font-mono text-slate-400">1.0 pt</span>
+                    </div>
+                    <div id="svcCountAdas2" class="mt-2 text-2xl sm:text-3xl font-black font-mono text-white">0</div>
+                </div>
+
+                <!-- ADAS 3 -->
+                <div class="p-3.5 rounded-xl bg-[#120606] border border-[#3d1717] hover:border-purple-400/50 transition flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-400">ADAS 3</span>
+                        <span class="text-[11px] font-mono text-slate-400">1.0 pt</span>
+                    </div>
+                    <div id="svcCountAdas3" class="mt-2 text-2xl sm:text-3xl font-black font-mono text-white">0</div>
+                </div>
+
+                <!-- SWS -->
+                <div class="p-3.5 rounded-xl bg-[#120606] border border-[#3d1717] hover:border-amber-400/50 transition flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">SWS</span>
+                        <span class="text-[11px] font-mono text-slate-400">0.5 pt</span>
+                    </div>
+                    <div id="svcCountSws" class="mt-2 text-2xl sm:text-3xl font-black font-mono text-white">0</div>
+                </div>
+
+                <!-- SAS -->
+                <div class="p-3.5 rounded-xl bg-[#120606] border border-[#3d1717] hover:border-pink-400/50 transition flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-pink-400">SAS</span>
+                        <span class="text-[11px] font-mono text-slate-400">0.5 pt</span>
+                    </div>
+                    <div id="svcCountSas" class="mt-2 text-2xl sm:text-3xl font-black font-mono text-white">0</div>
+                </div>
+
+                <!-- All Sensor Learn -->
+                <div class="p-3.5 rounded-xl bg-[#120606] border border-[#3d1717] hover:border-teal-400/50 transition flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400 truncate" title="All Sensor Learn">All Sensor Learn</span>
+                        <span class="text-[11px] font-mono text-slate-400 shrink-0">0.5 pt</span>
+                    </div>
+                    <div id="svcCountAllSensorLearn" class="mt-2 text-2xl sm:text-3xl font-black font-mono text-white">0</div>
+                </div>
+            </div>
+        </section>
+
         <!-- Ticket Entry Form Card -->
         <section class="w-full rounded-2xl bg-[#190a0a]/95 border border-[#4a1c1c] shadow-2xl overflow-hidden">
             <div class="px-5 sm:px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex flex-wrap items-center justify-between gap-3">
@@ -935,6 +1020,7 @@
         let currentModalSheetRows = [];
         let currentModalSheetLabel = 'Workweek_Mon_Sat';
         let toastTimer = null;
+        let serviceCountScope = 'TODAY'; // 'TODAY' or 'WEEK'
 
         // =========================================================================
         // EASTER EGGS STATE & WEB AUDIO SYNTHESIZER
@@ -1351,6 +1437,7 @@
 
             localStorage.setItem(STORAGE_KEYS.WEEKLY, JSON.stringify(archive));
             renderWeeklyDropdownList();
+            if (serviceCountScope === 'WEEK') updateServiceCountsCard();
         }
 
         function getWorkweekRows(archive) {
@@ -2247,6 +2334,76 @@
             }
         }
 
+        function setServiceCountScope(scope) {
+            serviceCountScope = scope === 'WEEK' ? 'WEEK' : 'TODAY';
+            const todayBtn = document.getElementById('svcScopeTodayBtn');
+            const weekBtn = document.getElementById('svcScopeWeekBtn');
+            if (todayBtn && weekBtn) {
+                todayBtn.className = serviceCountScope === 'TODAY'
+                    ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
+                    : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+                weekBtn.className = serviceCountScope === 'WEEK'
+                    ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
+                    : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+            }
+            updateServiceCountsCard();
+        }
+
+        function updateServiceCountsCard() {
+            const counts = {
+                'ADAS 1': 0,
+                'ADAS 2': 0,
+                'ADAS 3': 0,
+                'SWS': 0,
+                'SAS': 0,
+                'All Sensor Learn': 0
+            };
+
+            let sourceList = tickets;
+            if (serviceCountScope === 'WEEK') {
+                const archive = loadWeeklyArchive();
+                archive[getLocalDateString(0)] = tickets;
+                sourceList = getWorkweekRows(archive);
+            }
+
+            const statusFilterEl = document.getElementById('serviceCountStatusFilter');
+            const statusMode = statusFilterEl ? statusFilterEl.value : 'ACTIVE';
+
+            sourceList.forEach(t => {
+                if (statusMode === 'ACTIVE' && t.status !== 'Completed' && t.status !== 'InProccess' && t.status !== 'Non Billable') {
+                    return;
+                }
+                for (let i = 1; i <= 5; i++) {
+                    const svc = t[`service${i}`];
+                    const qty = Math.max(0, parseInt(t[`qty${i}`], 10) || 0);
+                    if (svc && Object.prototype.hasOwnProperty.call(counts, svc)) {
+                        counts[svc] += qty;
+                    }
+                }
+            });
+
+            const totalOps = Object.values(counts).reduce((sum, n) => sum + n, 0);
+
+            const elMap = {
+                'ADAS 1': 'svcCountAdas1',
+                'ADAS 2': 'svcCountAdas2',
+                'ADAS 3': 'svcCountAdas3',
+                'SWS': 'svcCountSws',
+                'SAS': 'svcCountSas',
+                'All Sensor Learn': 'svcCountAllSensorLearn'
+            };
+
+            Object.entries(elMap).forEach(([svcName, elId]) => {
+                const el = document.getElementById(elId);
+                if (el) el.textContent = counts[svcName];
+            });
+
+            const totalBadge = document.getElementById('serviceCountTotalBadge');
+            if (totalBadge) {
+                totalBadge.textContent = `${totalOps} Total Op${totalOps === 1 ? '' : 's'}`;
+            }
+        }
+
         function updateDashboard(allowMilestoneCelebration = false) {
             let earnedPts = 0;
             let completedCount = 0;
@@ -2283,6 +2440,7 @@
             document.getElementById('statSplitInProcessCount').textContent = inProcessCount;
             document.getElementById('statSplitNonBillableCount').textContent = nonBillableCount;
             updateDailyGoalProgress(earnedPts);
+            updateServiceCountsCard();
 
             const total = scanCount + ivsCount + inProcessCount + nonBillableCount;
             if (total > 0) {
