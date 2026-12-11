@@ -343,11 +343,11 @@
                         <i class="fa-solid fa-layer-group"></i>
                     </span>
                     <div>
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
                             <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Service Operation Counts</h2>
                             <span id="serviceCountTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[#240e0e] border border-[#592424] text-[#ff846b] font-mono text-xs font-bold">0 Total Ops</span>
                         </div>
-                        <p class="text-xs text-slate-400 mt-0.5">Live quantity tally across ADAS calibrations &amp; sensor resets</p>
+                        <p id="serviceCountSubtitle" class="text-xs text-slate-400 mt-0.5">Today's quantity tally across ADAS calibrations &amp; sensor resets</p>
                     </div>
                 </div>
 
@@ -356,10 +356,30 @@
                         <button type="button" id="svcScopeTodayBtn" onclick="setServiceCountScope('TODAY')" class="px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer">Today</button>
                         <button type="button" id="svcScopeWeekBtn" onclick="setServiceCountScope('WEEK')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">Mon&ndash;Sat</button>
                     </div>
+                    <button type="button" id="svcCustomDaysToggleBtn" onclick="toggleServiceCustomDaysPanel()" class="px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-calendar-check text-[#ff5520]"></i>
+                        <span>Custom Days</span>
+                    </button>
                     <select id="serviceCountStatusFilter" onchange="updateServiceCountsCard()" title="Filter service counts by ticket status" class="px-3 py-1.5 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs font-bold outline-none cursor-pointer">
                         <option value="ACTIVE">Active (Earned)</option>
                         <option value="ALL">All Logged</option>
                     </select>
+                </div>
+            </div>
+
+            <!-- Multi-Day Custom Picker Bar for Service Counts -->
+            <div id="svcCustomDaysPanel" class="hidden mt-3.5 p-3.5 rounded-xl bg-[#140707] border border-[#3d1717] space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#ff6b4a]">
+                        <i class="fa-solid fa-sliders mr-1"></i>Select Days to Combine:
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="selectAllServiceCustomDays()" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] text-[11px] font-bold transition cursor-pointer">Select All</button>
+                        <button type="button" onclick="clearServiceCustomDays()" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] text-[11px] font-bold transition cursor-pointer">Clear</button>
+                    </div>
+                </div>
+                <div id="svcCustomDaysChips" class="flex flex-wrap gap-2">
+                    <!-- Populated dynamically with Mon–Sat day toggle buttons -->
                 </div>
             </div>
 
@@ -1020,7 +1040,8 @@
         let currentModalSheetRows = [];
         let currentModalSheetLabel = 'Workweek_Mon_Sat';
         let toastTimer = null;
-        let serviceCountScope = 'TODAY'; // 'TODAY' or 'WEEK'
+        let serviceCountScope = 'TODAY'; // 'TODAY', 'WEEK', or 'CUSTOM'
+        let selectedServiceCustomDates = new Set();
 
         // =========================================================================
         // EASTER EGGS STATE & WEB AUDIO SYNTHESIZER
@@ -1437,7 +1458,8 @@
 
             localStorage.setItem(STORAGE_KEYS.WEEKLY, JSON.stringify(archive));
             renderWeeklyDropdownList();
-            if (serviceCountScope === 'WEEK') updateServiceCountsCard();
+            if (serviceCountScope === 'CUSTOM') renderServiceCustomDaysChips();
+            if (serviceCountScope !== 'TODAY') updateServiceCountsCard();
         }
 
         function getWorkweekRows(archive) {
@@ -2334,10 +2356,12 @@
             }
         }
 
-        function setServiceCountScope(scope) {
-            serviceCountScope = scope === 'WEEK' ? 'WEEK' : 'TODAY';
+        function updateServiceScopeButtonsUI() {
             const todayBtn = document.getElementById('svcScopeTodayBtn');
             const weekBtn = document.getElementById('svcScopeWeekBtn');
+            const customBtn = document.getElementById('svcCustomDaysToggleBtn');
+            const panel = document.getElementById('svcCustomDaysPanel');
+
             if (todayBtn && weekBtn) {
                 todayBtn.className = serviceCountScope === 'TODAY'
                     ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
@@ -2346,7 +2370,97 @@
                     ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
                     : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
             }
+            if (customBtn) {
+                customBtn.className = serviceCountScope === 'CUSTOM'
+                    ? 'px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] text-white border border-[#ff7a4d] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow'
+                    : 'px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer';
+            }
+            if (panel) {
+                panel.classList.toggle('hidden', serviceCountScope !== 'CUSTOM');
+            }
+        }
+
+        function setServiceCountScope(scope) {
+            serviceCountScope = (scope === 'WEEK' || scope === 'CUSTOM') ? scope : 'TODAY';
+            updateServiceScopeButtonsUI();
+            if (serviceCountScope === 'CUSTOM') {
+                if (selectedServiceCustomDates.size === 0) {
+                    selectedServiceCustomDates.add(getLocalDateString(0));
+                }
+                renderServiceCustomDaysChips();
+            }
             updateServiceCountsCard();
+        }
+
+        function toggleServiceCustomDaysPanel() {
+            if (serviceCountScope === 'CUSTOM') {
+                setServiceCountScope('TODAY');
+            } else {
+                if (selectedServiceCustomDates.size === 0) {
+                    selectedServiceCustomDates.add(getLocalDateString(0));
+                }
+                setServiceCountScope('CUSTOM');
+            }
+        }
+
+        function toggleSingleServiceCustomDay(dateKey) {
+            if (selectedServiceCustomDates.has(dateKey)) {
+                selectedServiceCustomDates.delete(dateKey);
+            } else {
+                selectedServiceCustomDates.add(dateKey);
+            }
+            renderServiceCustomDaysChips();
+            updateServiceCountsCard();
+        }
+
+        function selectAllServiceCustomDays() {
+            selectedServiceCustomDates.clear();
+            for (let i = 0; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                if (parseLocalDate(dateKey).getDay() === 0) continue;
+                selectedServiceCustomDates.add(dateKey);
+            }
+            renderServiceCustomDaysChips();
+            updateServiceCountsCard();
+        }
+
+        function clearServiceCustomDays() {
+            selectedServiceCustomDates.clear();
+            renderServiceCustomDaysChips();
+            updateServiceCountsCard();
+        }
+
+        function renderServiceCustomDaysChips() {
+            const container = document.getElementById('svcCustomDaysChips');
+            if (!container) return;
+
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+            const chips = [];
+
+            for (let i = 0; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                const dt = parseLocalDate(dateKey);
+                if (dt.getDay() === 0) continue; // Exclude Sunday
+
+                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                const isSelected = selectedServiceCustomDates.has(dateKey);
+                const label = i === 0 ? 'Today (Live)' : formatShortDropdownDate(dateKey);
+
+                chips.push(`
+                    <button type="button" onclick="toggleSingleServiceCustomDay('${dateKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer ${
+                        isSelected
+                            ? 'bg-[#f03e14]/25 border-[#ff5520] text-white shadow-sm'
+                            : 'bg-[#1c0909] border-[#3d1717] text-slate-400 hover:text-slate-200 hover:border-[#592424]'
+                    }">
+                        <i class="fa-solid ${isSelected ? 'fa-square-check text-[#ff5520]' : 'fa-square text-slate-600'}"></i>
+                        <span>${label}</span>
+                        <span class="font-mono text-[11px] opacity-80">(${dayTickets.length})</span>
+                    </button>
+                `);
+            }
+
+            container.innerHTML = chips.join('');
         }
 
         function updateServiceCountsCard() {
@@ -2359,12 +2473,32 @@
                 'All Sensor Learn': 0
             };
 
+            const archive = loadWeeklyArchive();
+            archive[getLocalDateString(0)] = tickets;
+
             let sourceList = tickets;
+            let subtitleText = `Today's quantity tally across ADAS calibrations & sensor resets`;
+
             if (serviceCountScope === 'WEEK') {
-                const archive = loadWeeklyArchive();
-                archive[getLocalDateString(0)] = tickets;
                 sourceList = getWorkweekRows(archive);
+                subtitleText = `Mon\u2013Sat workweek tally (${sourceList.length} session${sourceList.length === 1 ? '' : 's'})`;
+            } else if (serviceCountScope === 'CUSTOM') {
+                sourceList = [];
+                const orderedLabels = [];
+                for (let i = 6; i >= 0; i--) {
+                    const dateKey = getLocalDateString(-i);
+                    if (!selectedServiceCustomDates.has(dateKey)) continue;
+                    const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                    sourceList.push(...dayTickets);
+                    orderedLabels.push(i === 0 ? 'Today' : formatShortDropdownDate(dateKey));
+                }
+                subtitleText = orderedLabels.length > 0
+                    ? `Custom Days (${orderedLabels.join(' + ')}) \u2022 ${sourceList.length} session${sourceList.length === 1 ? '' : 's'}`
+                    : `Custom Days (No days selected)`;
             }
+
+            const subtitleEl = document.getElementById('serviceCountSubtitle');
+            if (subtitleEl) subtitleEl.textContent = subtitleText;
 
             const statusFilterEl = document.getElementById('serviceCountStatusFilter');
             const statusMode = statusFilterEl ? statusFilterEl.value : 'ACTIVE';
@@ -2914,657 +3048,4 @@
         }
 
         function handlePieChartScopeChange() {
-            const scopeEl = document.getElementById('pieChartScope');
-            const panel = document.getElementById('pieCustomDaysPanel');
-            if (!scopeEl || !panel) return;
-
-            if (scopeEl.value === 'CUSTOM') {
-                if (selectedPieCustomDates.size === 0) {
-                    selectedPieCustomDates.add(getLocalDateString(0));
-                }
-                panel.classList.remove('hidden');
-                updatePieCustomToggleBtnStyle(true);
-                renderPieCustomDaysChips();
-            } else {
-                panel.classList.add('hidden');
-                updatePieCustomToggleBtnStyle(false);
-            }
-            renderKpiPieChart();
-        }
-
-        function toggleSinglePieCustomDay(dateKey) {
-            if (selectedPieCustomDates.has(dateKey)) {
-                selectedPieCustomDates.delete(dateKey);
-            } else {
-                selectedPieCustomDates.add(dateKey);
-            }
-            renderPieCustomDaysChips();
-            renderKpiPieChart();
-        }
-
-        function selectAllPieCustomDays() {
-            selectedPieCustomDates.clear();
-            for (let i = 0; i < 7; i++) {
-                const dateKey = getLocalDateString(-i);
-                if (parseLocalDate(dateKey).getDay() === 0) continue;
-                selectedPieCustomDates.add(dateKey);
-            }
-            renderPieCustomDaysChips();
-            renderKpiPieChart();
-        }
-
-        function clearPieCustomDays() {
-            selectedPieCustomDates.clear();
-            renderPieCustomDaysChips();
-            renderKpiPieChart();
-        }
-
-        function renderPieCustomDaysChips() {
-            const container = document.getElementById('pieCustomDaysChips');
-            if (!container) return;
-
-            const archive = loadWeeklyArchive();
-            archive[getLocalDateString(0)] = tickets;
-            const chips = [];
-
-            for (let i = 0; i < 7; i++) {
-                const dateKey = getLocalDateString(-i);
-                const dt = parseLocalDate(dateKey);
-                if (dt.getDay() === 0) continue; // Exclude Sunday
-
-                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
-                const isSelected = selectedPieCustomDates.has(dateKey);
-                const label = i === 0 ? 'Today' : formatShortDropdownDate(dateKey);
-
-                chips.push(`
-                    <button type="button" onclick="toggleSinglePieCustomDay('${dateKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer ${
-                        isSelected
-                            ? 'bg-[#f03e14]/25 border-[#ff5520] text-white shadow-sm'
-                            : 'bg-[#1c0909] border-[#3d1717] text-slate-400 hover:text-slate-200 hover:border-[#592424]'
-                    }">
-                        <i class="fa-solid ${isSelected ? 'fa-square-check text-[#ff5520]' : 'fa-square text-slate-600'}"></i>
-                        <span>${label}</span>
-                        <span class="font-mono text-[11px] opacity-80">(${dayTickets.length})</span>
-                    </button>
-                `);
-            }
-
-            container.innerHTML = chips.join('');
-        }
-
-        function renderKpiPieChart() {
-            const scopeEl = document.getElementById('pieChartScope');
-            const scope = scopeEl ? scopeEl.value : 'TODAY';
-            const archive = loadWeeklyArchive();
-            archive[getLocalDateString(0)] = tickets;
-
-            let sourceTickets = tickets;
-            let scopeLabel = `Today's Shift Breakdown`;
-
-            if (scope === 'WEEK') {
-                sourceTickets = getWorkweekRows(archive);
-                scopeLabel = `Mon\u2013Sat Workweek Breakdown`;
-            } else if (scope === 'CUSTOM') {
-                sourceTickets = [];
-                const orderedLabels = [];
-                for (let i = 6; i >= 0; i--) {
-                    const dateKey = getLocalDateString(-i);
-                    if (!selectedPieCustomDates.has(dateKey)) continue;
-                    const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
-                    sourceTickets.push(...dayTickets);
-                    orderedLabels.push(i === 0 ? 'Today' : formatShortDropdownDate(dateKey));
-                }
-                scopeLabel = orderedLabels.length > 0
-                    ? `Custom Days (${orderedLabels.join(' + ')})`
-                    : `Custom Days (None Selected)`;
-            } else if (scope !== 'TODAY') {
-                sourceTickets = Array.isArray(archive[scope]) ? archive[scope] : [];
-                scopeLabel = `${formatShortDropdownDate(scope)} Breakdown`;
-            }
-
-            const totalsMap = new Map();
-            const addPts = (label, val) => {
-                if (val > 0.0001) {
-                    totalsMap.set(label, (totalsMap.get(label) || 0) + val);
-                }
-            };
-
-            sourceTickets.forEach(t => {
-                const earned = parseFloat(t.earnedPts) || 0;
-                if (t.status === 'Non Billable') {
-                    addPts('Non Billable (0.50 ea)', earned > 0 ? earned : 0.50);
-                    return;
-                }
-                if (t.status !== 'Completed' && t.status !== 'InProccess') return;
-
-                const makeB = t.ticketType === 'Ivs ticket'
-                    ? 0
-                    : (t.makeWeightB !== undefined ? Number(t.makeWeightB) : (MAKE_WEIGHTS[t.vehicleMake] ?? 1.0));
-                addPts('Base Scan Weight (B)', makeB);
-
-                let accounted = makeB;
-                for (let i = 1; i <= 5; i++) {
-                    const svc = t[`service${i}`];
-                    const qty = parseInt(t[`qty${i}`], 10) || 0;
-                    if (svc && qty > 0 && SERVICE_WEIGHTS[svc]) {
-                        const pts = SERVICE_WEIGHTS[svc] * qty;
-                        addPts(svc, pts);
-                        accounted += pts;
-                    }
-                }
-
-                const diff = Number((earned - accounted).toFixed(2));
-                if (diff > 0) {
-                    addPts('Manual Adjustment', diff);
-                }
-            });
-
-            const entries = Array.from(totalsMap.entries())
-                .map(([label, pts]) => ({
-                    label,
-                    pts: Number(pts.toFixed(2)),
-                    color: KPI_CATEGORY_COLORS[label] || '#f97316'
-                }))
-                .sort((a, b) => b.pts - a.pts);
-
-            const grandTotal = entries.reduce((sum, item) => sum + item.pts, 0);
-            const svgContainer = document.getElementById('kpiPieSvgContainer');
-            const legendContainer = document.getElementById('kpiPieLegendList');
-
-            document.getElementById('pieChartSubtitle').textContent = `${scopeLabel} (${sourceTickets.length} session${sourceTickets.length === 1 ? '' : 's'})`;
-
-            if (grandTotal <= 0 || entries.length === 0) {
-                svgContainer.innerHTML = `
-                    <div class="w-56 h-56 rounded-full border-4 border-dashed border-[#4a1c1c] flex flex-col items-center justify-center text-center p-4">
-                        <i class="fa-solid fa-chart-pie text-3xl text-slate-500 mb-2"></i>
-                        <span class="text-sm font-bold text-slate-300">No KPI points yet</span>
-                    </div>
-                `;
-                legendContainer.innerHTML = `
-                    <div class="p-6 rounded-xl bg-[#120606] border border-[#3d1717] text-center text-sm text-slate-400">
-                        Select one or more days with logged sessions to see how your KPI points break down across Scan Weight (B), ADAS 1/2/3, SWS, SAS, and other operations.
-                    </div>
-                `;
-                return;
-            }
-
-            const radius = 82;
-            const circumference = 2 * Math.PI * radius;
-            let cumulativeFraction = 0;
-
-            const slicesSvg = entries.map(item => {
-                const fraction = item.pts / grandTotal;
-                const dashLength = fraction * circumference;
-                const dashOffset = -cumulativeFraction * circumference;
-                cumulativeFraction += fraction;
-                return `
-                    <circle
-                        r="${radius}"
-                        cx="110"
-                        cy="110"
-                        fill="transparent"
-                        stroke="${item.color}"
-                        stroke-width="34"
-                        stroke-dasharray="${dashLength} ${circumference}"
-                        stroke-dashoffset="${dashOffset}"
-                        class="transition-all duration-300 hover:opacity-85"
-                    >
-                        <title>${escapeHtml(item.label)}: ${item.pts.toFixed(2)} pts (${(fraction * 100).toFixed(1)}%)</title>
-                    </circle>
-                `;
-            }).join('');
-
-            svgContainer.innerHTML = `
-                <svg viewBox="0 0 220 220" class="w-full h-full -rotate-90 drop-shadow-xl">
-                    <circle r="${radius}" cx="110" cy="110" fill="transparent" stroke="#240e0e" stroke-width="34" />
-                    ${slicesSvg}
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total KPI</span>
-                    <span class="text-2xl sm:text-3xl font-black font-mono text-white">${grandTotal.toFixed(2)}</span>
-                    <span class="text-xs font-bold text-[#ff6b4a]">pts</span>
-                </div>
-            `;
-
-            legendContainer.innerHTML = entries.map(item => {
-                const pct = ((item.pts / grandTotal) * 100).toFixed(1);
-                return `
-                    <div class="px-4 py-2.5 rounded-xl bg-[#120606] border border-[#3d1717] flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
-                            <span class="font-bold text-sm text-white truncate">${escapeHtml(item.label)}</span>
-                        </div>
-                        <div class="flex items-center gap-3 shrink-0 font-mono">
-                            <span class="text-xs font-bold text-slate-300 bg-[#220d0d] px-2 py-0.5 rounded">${pct}%</span>
-                            <span class="text-sm font-black text-white w-20 text-right">${item.pts.toFixed(2)} pts</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Vehicle Make Mix Chart Modal
-        const MAKE_MIX_COLORS = {
-            'BMW/Mini': '#38bdf8',
-            'FCA': '#f97316',
-            'Ford/Lincoln': '#3b82f6',
-            'GM': '#eab308',
-            'Honda/Acura': '#ef4444',
-            'Hyundai/KIA/Genesis': '#14b8a6',
-            'JLR': '#10b981',
-            'Mazda': '#f43f5e',
-            'Mitsubishi': '#ec4899',
-            'Nissan/Infiniti': '#a855f7',
-            'Subaru': '#06b6d4',
-            'Toyota/Scion/Lexus': '#ff5520',
-            'VW/Audi': '#6366f1',
-            'Volvo': '#84cc16',
-            'Other': '#94a3b8'
-        };
-
-        let selectedMakeMixCustomDates = new Set();
-        let makeMixMetric = 'COUNT'; // 'COUNT' or 'PTS'
-
-        function openMakeMixModal() {
-            populateMakeMixScopeOptions();
-            document.getElementById('makeMixScope').value = 'TODAY';
-            document.getElementById('makeMixCustomDaysPanel').classList.add('hidden');
-            updateMakeMixCustomToggleBtnStyle(false);
-            setMakeMixMetric(makeMixMetric, false);
-            renderMakeMixChart();
-            document.getElementById('makeMixModal').classList.remove('hidden');
-        }
-
-        function closeMakeMixModal() {
-            document.getElementById('makeMixModal').classList.add('hidden');
-        }
-
-        function setMakeMixMetric(metric, shouldRender = true) {
-            makeMixMetric = metric === 'PTS' ? 'PTS' : 'COUNT';
-            const countBtn = document.getElementById('makeMixMetricCountBtn');
-            const ptsBtn = document.getElementById('makeMixMetricPtsBtn');
-            if (countBtn && ptsBtn) {
-                countBtn.className = makeMixMetric === 'COUNT'
-                    ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
-                    : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
-                ptsBtn.className = makeMixMetric === 'PTS'
-                    ? 'px-2.5 py-1 rounded-lg bg-[#f03e14] text-white transition cursor-pointer'
-                    : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
-            }
-            if (shouldRender) renderMakeMixChart();
-        }
-
-        function populateMakeMixScopeOptions() {
-            const scopeEl = document.getElementById('makeMixScope');
-            if (!scopeEl) return;
-
-            const archive = loadWeeklyArchive();
-            archive[getLocalDateString(0)] = tickets;
-            const workweekRows = getWorkweekRows(archive);
-
-            const options = [
-                `<option value="TODAY">Today's Log (Live &bull; ${tickets.length})</option>`,
-                `<option value="WEEK">Mon\u2013Sat Workweek (${workweekRows.length})</option>`
-            ];
-
-            for (let i = 1; i < 7; i++) {
-                const dateKey = getLocalDateString(-i);
-                const dt = parseLocalDate(dateKey);
-                if (dt.getDay() === 0) continue;
-                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
-                const label = i === 1 ? `Yesterday (${formatShortDropdownDate(dateKey)})` : formatShortDropdownDate(dateKey);
-                options.push(`<option value="${dateKey}">${label} (${dayTickets.length})</option>`);
-            }
-
-            options.push(`<option value="CUSTOM">Custom Days Selection...</option>`);
-            scopeEl.innerHTML = options.join('');
-        }
-
-        function updateMakeMixCustomToggleBtnStyle(isActive) {
-            const btn = document.getElementById('makeMixCustomDaysToggleBtn');
-            if (!btn) return;
-            btn.className = isActive
-                ? 'px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-700 text-white border border-cyan-300 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer shadow'
-                : 'px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
-        }
-
-        function toggleMakeMixCustomDaysPanel() {
-            const panel = document.getElementById('makeMixCustomDaysPanel');
-            const scopeEl = document.getElementById('makeMixScope');
-            if (!panel || !scopeEl) return;
-
-            const willOpen = panel.classList.contains('hidden');
-            if (willOpen) {
-                if (selectedMakeMixCustomDates.size === 0) {
-                    const currentVal = scopeEl.value;
-                    if (currentVal && currentVal !== 'WEEK' && currentVal !== 'CUSTOM') {
-                        selectedMakeMixCustomDates.add(currentVal === 'TODAY' ? getLocalDateString(0) : currentVal);
-                    } else {
-                        selectedMakeMixCustomDates.add(getLocalDateString(0));
-                    }
-                }
-                scopeEl.value = 'CUSTOM';
-                panel.classList.remove('hidden');
-                updateMakeMixCustomToggleBtnStyle(true);
-                renderMakeMixCustomDaysChips();
-                renderMakeMixChart();
-            } else {
-                panel.classList.add('hidden');
-                updateMakeMixCustomToggleBtnStyle(false);
-                if (scopeEl.value === 'CUSTOM') {
-                    scopeEl.value = 'TODAY';
-                    renderMakeMixChart();
-                }
-            }
-        }
-
-        function handleMakeMixScopeChange() {
-            const scopeEl = document.getElementById('makeMixScope');
-            const panel = document.getElementById('makeMixCustomDaysPanel');
-            if (!scopeEl || !panel) return;
-
-            if (scopeEl.value === 'CUSTOM') {
-                if (selectedMakeMixCustomDates.size === 0) {
-                    selectedMakeMixCustomDates.add(getLocalDateString(0));
-                }
-                panel.classList.remove('hidden');
-                updateMakeMixCustomToggleBtnStyle(true);
-                renderMakeMixCustomDaysChips();
-            } else {
-                panel.classList.add('hidden');
-                updateMakeMixCustomToggleBtnStyle(false);
-            }
-            renderMakeMixChart();
-        }
-
-        function toggleSingleMakeMixCustomDay(dateKey) {
-            if (selectedMakeMixCustomDates.has(dateKey)) {
-                selectedMakeMixCustomDates.delete(dateKey);
-            } else {
-                selectedMakeMixCustomDates.add(dateKey);
-            }
-            renderMakeMixCustomDaysChips();
-            renderMakeMixChart();
-        }
-
-        function selectAllMakeMixCustomDays() {
-            selectedMakeMixCustomDates.clear();
-            for (let i = 0; i < 7; i++) {
-                const dateKey = getLocalDateString(-i);
-                if (parseLocalDate(dateKey).getDay() === 0) continue;
-                selectedMakeMixCustomDates.add(dateKey);
-            }
-            renderMakeMixCustomDaysChips();
-            renderMakeMixChart();
-        }
-
-        function clearMakeMixCustomDays() {
-            selectedMakeMixCustomDates.clear();
-            renderMakeMixCustomDaysChips();
-            renderMakeMixChart();
-        }
-
-        function renderMakeMixCustomDaysChips() {
-            const container = document.getElementById('makeMixCustomDaysChips');
-            if (!container) return;
-
-            const archive = loadWeeklyArchive();
-            archive[getLocalDateString(0)] = tickets;
-            const chips = [];
-
-            for (let i = 0; i < 7; i++) {
-                const dateKey = getLocalDateString(-i);
-                const dt = parseLocalDate(dateKey);
-                if (dt.getDay() === 0) continue;
-
-                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
-                const isSelected = selectedMakeMixCustomDates.has(dateKey);
-                const label = i === 0 ? 'Today (Live)' : formatShortDropdownDate(dateKey);
-
-                chips.push(`
-                    <button type="button" onclick="toggleSingleMakeMixCustomDay('${dateKey}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer ${
-                        isSelected
-                            ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-sm'
-                            : 'bg-[#1c0909] border-[#3d1717] text-slate-400 hover:text-slate-200 hover:border-[#592424]'
-                    }">
-                        <i class="fa-solid ${isSelected ? 'fa-square-check text-cyan-400' : 'fa-square text-slate-600'}"></i>
-                        <span>${label}</span>
-                        <span class="font-mono text-[11px] opacity-80">(${dayTickets.length})</span>
-                    </button>
-                `);
-            }
-
-            container.innerHTML = chips.join('');
-        }
-
-        function renderMakeMixChart() {
-            const scopeEl = document.getElementById('makeMixScope');
-            const scope = scopeEl ? scopeEl.value : 'TODAY';
-            const archive = loadWeeklyArchive();
-            archive[getLocalDateString(0)] = tickets;
-
-            let sourceTickets = tickets;
-            let scopeLabel = `Today's Live Shift`;
-
-            if (scope === 'WEEK') {
-                sourceTickets = getWorkweekRows(archive);
-                scopeLabel = `Mon\u2013Sat Workweek`;
-            } else if (scope === 'CUSTOM') {
-                sourceTickets = [];
-                const orderedLabels = [];
-                for (let i = 6; i >= 0; i--) {
-                    const dateKey = getLocalDateString(-i);
-                    if (!selectedMakeMixCustomDates.has(dateKey)) continue;
-                    const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
-                    sourceTickets.push(...dayTickets);
-                    orderedLabels.push(i === 0 ? 'Today' : formatShortDropdownDate(dateKey));
-                }
-                scopeLabel = orderedLabels.length > 0
-                    ? `Custom Range (${orderedLabels.join(' + ')})`
-                    : `Custom Range (None Selected)`;
-            } else if (scope !== 'TODAY') {
-                sourceTickets = Array.isArray(archive[scope]) ? archive[scope] : [];
-                scopeLabel = `${formatShortDropdownDate(scope)}`;
-            }
-
-            const makeMap = new Map();
-            sourceTickets.forEach(t => {
-                const rawMake = (t.vehicleMake || 'Other').trim();
-                const groupKey = MAKE_MIX_COLORS[rawMake] ? rawMake : (t.makeSelect && MAKE_MIX_COLORS[t.makeSelect] ? t.makeSelect : rawMake);
-                const pts = parseFloat(t.earnedPts) || 0;
-                const existing = makeMap.get(groupKey) || { label: groupKey, count: 0, pts: 0 };
-                existing.count += 1;
-                existing.pts = Number((existing.pts + pts).toFixed(2));
-                makeMap.set(groupKey, existing);
-            });
-
-            const fallbackPalette = ['#38bdf8', '#ff5520', '#10b981', '#a855f7', '#f59e0b', '#ec4899', '#14b8a6', '#6366f1'];
-            const entries = Array.from(makeMap.values())
-                .map((item, idx) => ({
-                    ...item,
-                    val: makeMixMetric === 'PTS' ? item.pts : item.count,
-                    color: MAKE_MIX_COLORS[item.label] || fallbackPalette[idx % fallbackPalette.length]
-                }))
-                .filter(item => item.val > 0)
-                .sort((a, b) => b.val - a.val || b.count - a.count);
-
-            const grandTotal = entries.reduce((sum, item) => sum + item.val, 0);
-            const svgContainer = document.getElementById('makeMixSvgContainer');
-            const legendContainer = document.getElementById('makeMixLegendList');
-
-            document.getElementById('makeMixSubtitle').textContent = `${scopeLabel} \u2022 ${sourceTickets.length} vehicle${sourceTickets.length === 1 ? '' : 's'} across ${entries.length} make${entries.length === 1 ? '' : 's'}`;
-
-            if (grandTotal <= 0 || entries.length === 0) {
-                svgContainer.innerHTML = `
-                    <div class="w-56 h-56 rounded-full border-4 border-dashed border-[#4a1c1c] flex flex-col items-center justify-center text-center p-4">
-                        <i class="fa-solid fa-car-side text-3xl text-slate-500 mb-2"></i>
-                        <span class="text-sm font-bold text-slate-300">No vehicles logged</span>
-                    </div>
-                `;
-                legendContainer.innerHTML = `
-                    <div class="p-6 rounded-xl bg-[#120606] border border-[#3d1717] text-center text-sm text-slate-400">
-                        Select one or more days with logged tickets to see your vehicle make mix by volume and KPI points.
-                    </div>
-                `;
-                return;
-            }
-
-            const radius = 82;
-            const circumference = 2 * Math.PI * radius;
-            let cumulativeFraction = 0;
-
-            const slicesSvg = entries.map(item => {
-                const fraction = item.val / grandTotal;
-                const dashLength = fraction * circumference;
-                const dashOffset = -cumulativeFraction * circumference;
-                cumulativeFraction += fraction;
-                const metricStr = makeMixMetric === 'PTS' ? `${item.pts.toFixed(2)} pts` : `${item.count} tkt${item.count === 1 ? '' : 's'}`;
-                return `
-                    <circle
-                        r="${radius}"
-                        cx="110"
-                        cy="110"
-                        fill="transparent"
-                        stroke="${item.color}"
-                        stroke-width="34"
-                        stroke-dasharray="${dashLength} ${circumference}"
-                        stroke-dashoffset="${dashOffset}"
-                        class="transition-all duration-300 hover:opacity-85"
-                    >
-                        <title>${escapeHtml(item.label)}: ${metricStr} (${(fraction * 100).toFixed(1)}%)</title>
-                    </circle>
-                `;
-            }).join('');
-
-            const centerTopLabel = makeMixMetric === 'PTS' ? 'Total KPI' : 'Vehicles';
-            const centerMainVal = makeMixMetric === 'PTS' ? grandTotal.toFixed(2) : String(grandTotal);
-            const centerSubVal = makeMixMetric === 'PTS' ? 'pts' : `${entries.length} make${entries.length === 1 ? '' : 's'}`;
-
-            svgContainer.innerHTML = `
-                <svg viewBox="0 0 220 220" class="w-full h-full -rotate-90 drop-shadow-xl">
-                    <circle r="${radius}" cx="110" cy="110" fill="transparent" stroke="#240e0e" stroke-width="34" />
-                    ${slicesSvg}
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${centerTopLabel}</span>
-                    <span class="text-2xl sm:text-3xl font-black font-mono text-white">${centerMainVal}</span>
-                    <span class="text-xs font-bold text-cyan-300">${centerSubVal}</span>
-                </div>
-            `;
-
-            legendContainer.innerHTML = entries.map(item => {
-                const pct = ((item.val / grandTotal) * 100).toFixed(1);
-                const weightTag = MAKE_WEIGHTS[item.label] !== undefined ? `B=${MAKE_WEIGHTS[item.label].toFixed(1)}` : '';
-                return `
-                    <div class="px-4 py-2.5 rounded-xl bg-[#120606] border border-[#3d1717] space-y-1.5">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
-                                <span class="font-bold text-sm text-white truncate">${escapeHtml(item.label)}</span>
-                                ${weightTag ? `<span class="text-[11px] font-mono text-slate-400">${weightTag}</span>` : ''}
-                            </div>
-                            <div class="flex items-center gap-2.5 shrink-0 font-mono">
-                                <span class="text-xs font-bold text-slate-300 bg-[#220d0d] px-2 py-0.5 rounded">${pct}%</span>
-                                <span class="text-xs sm:text-sm font-black text-white">${item.count} tkt${item.count === 1 ? '' : 's'}</span>
-                                <span class="text-xs font-bold text-[#ff6b4a] w-16 text-right">${item.pts.toFixed(2)}p</span>
-                            </div>
-                        </div>
-                        <div class="w-full h-1.5 rounded-full bg-[#240e0e] overflow-hidden">
-                            <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${item.color}"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Toast Notification
-        function showToast(message, type = 'success', durationMs = 3200) {
-            const toast = document.getElementById('toastNotification');
-            const boxEl = document.getElementById('toastBox');
-            const msgEl = document.getElementById('toastMessage');
-            const iconEl = document.getElementById('toastIcon');
-
-            msgEl.textContent = message;
-
-            if (type === 'error') {
-                boxEl.className = 'px-4 py-3 rounded-xl bg-[#190a0a] border border-rose-500/70 shadow-2xl flex items-center gap-3';
-                iconEl.className = 'fa-solid fa-circle-exclamation text-rose-400 text-lg shrink-0';
-            } else if (type === 'warning') {
-                boxEl.className = 'px-4 py-3 rounded-xl bg-[#1f1206] border border-amber-400/75 shadow-2xl flex items-center gap-3';
-                iconEl.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-lg shrink-0';
-            } else if (type === 'cyan') {
-                boxEl.className = 'px-4 py-3 rounded-xl bg-[#071921] border border-cyan-400/75 shadow-2xl flex items-center gap-3';
-                iconEl.className = 'fa-solid fa-satellite-dish text-cyan-300 text-lg shrink-0';
-            } else if (type === 'hud') {
-                boxEl.className = 'px-4 py-3 rounded-xl bg-[#061812] border border-emerald-400/80 shadow-2xl shadow-emerald-950/80 flex items-center gap-3 font-mono';
-                iconEl.className = 'fa-solid fa-microchip text-emerald-300 text-lg shrink-0';
-            } else if (type === 'milestone') {
-                boxEl.className = 'px-4 py-3 rounded-xl bg-gradient-to-r from-[#2b1206] to-[#190a0a] border border-amber-400 shadow-2xl flex items-center gap-3';
-                iconEl.className = 'fa-solid fa-trophy text-amber-300 text-lg shrink-0';
-            } else if (type === 'info') {
-                boxEl.className = 'px-4 py-3 rounded-xl bg-[#190a0a] border border-sky-400/60 shadow-2xl flex items-center gap-3';
-                iconEl.className = 'fa-solid fa-circle-info text-sky-400 text-lg shrink-0';
-            } else {
-                boxEl.className = 'px-4 py-3 rounded-xl bg-[#190a0a] border border-[#ff5520]/60 shadow-2xl flex items-center gap-3';
-                iconEl.className = 'fa-solid fa-circle-check text-[#ff5520] text-lg shrink-0';
-            }
-
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }, durationMs);
-        }
-
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        // Cross-Tab Storage Sync
-        window.addEventListener('storage', (e) => {
-            if (e.key === STORAGE_KEYS.TICKETS || e.key === STORAGE_KEYS.DATE || e.key === STORAGE_KEYS.WEEKLY) {
-                checkMidnightRollover(false);
-                loadTickets();
-                renderTable();
-                updateDashboard(false);
-                renderWeeklyDropdownList();
-            }
-        });
-
-        // Warn before closing tab if user has an unsubmitted ticket draft in progress
-        window.addEventListener('beforeunload', (e) => {
-            const hasTicketNum = document.getElementById('ticketNumber').value.trim().length > 0;
-            const hasVin = document.getElementById('vinInput').value.trim().length > 0;
-            if (hasTicketNum || hasVin) {
-                e.preventDefault();
-                e.returnValue = '';
-            }
-        });
-
-        // Initialize Application on Load
-        document.addEventListener('DOMContentLoaded', () => {
-            initializeServiceOptions();
-            restoreDailyTarget();
-            checkMidnightRollover(false);
-            loadTickets();
-            syncWeeklyArchive(getLocalDateString(0), tickets);
-            restoreDraft();
-            recalculateKPI();
-            renderTable();
-            updateDashboard(false);
-            renderWeeklyDropdownList();
-
-            if (navigator.storage && navigator.storage.persist) {
-                navigator.storage.persist().catch(() => {});
-            }
-
-            setInterval(() => checkMidnightRollover(true), 30000);
-        });
-    </script>
-</body>
-</html>
+            const scopeEl = document.getElement
