@@ -345,7 +345,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2.5">
                             <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Service Operation Counts</h2>
-                            <span id="serviceCountTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[#240e0e] border border-[#592424] text-[#ff846b] font-mono text-xs font-bold">Total: 0 &bull; 0.00 KPI pts</span>
+                            <span id="serviceCountTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[#240e0e] border border-[#592424] text-[#ff846b] font-mono text-xs font-bold">Total: 0 &bull; 0.0pt</span>
                         </div>
                         <p id="serviceCountSubtitle" class="text-xs text-slate-400 mt-0.5">Today's quantity tally across ADAS calibrations &amp; sensor resets</p>
                     </div>
@@ -2686,7 +2686,7 @@
 
             const totalBadge = document.getElementById('serviceCountTotalBadge');
             if (totalBadge) {
-                totalBadge.textContent = `Total: ${totalOps}`;
+                totalBadge.textContent = `Total: ${totalOps} \u2022 ${totalOpPts.toFixed(1)}pt`;
             }
         }
 
