@@ -345,7 +345,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2.5">
                             <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Service Operation Counts</h2>
-                            <span id="serviceCountTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[#240e0e] border border-[#592424] text-[#ff846b] font-mono text-xs font-bold">0 Total Ops</span>
+                            <span id="serviceCountTotalBadge" class="px-2.5 py-0.5 rounded-full bg-[#240e0e] border border-[#592424] text-[#ff846b] font-mono text-xs font-bold">Total: 0 &bull; 0.00 KPI pts</span>
                         </div>
                         <p id="serviceCountSubtitle" class="text-xs text-slate-400 mt-0.5">Today's quantity tally across ADAS calibrations &amp; sensor resets</p>
                     </div>
@@ -1683,25 +1683,29 @@
                 if (!validDates.has(k)) delete archive[k];
             });
 
-            localStorage.setItem(STORAGE_KEYS.WEEKLY, JSON.stringify(archive));
-            renderWeeklyDropdownList();
-            if (serviceCountScope === 'CUSTOM') svcDayPicker.renderChips();
-            if (serviceCountScope !== 'TODAY') updateServiceCountsCard();
-        }
+            const totalOps = Object.values(counts).reduce((sum, n) => sum + n, 0);
+            const totalOpsPts = Object.entries(counts).reduce((sum, [svcName, qty]) => {
+                const weight = SERVICE_WEIGHTS[svcName] || 0;
+                return sum + (qty * weight);
+            }, 0);
 
-        // =========================================================================
-        // 6. WORKWEEK DROPDOWN & SPREADSHEET MODAL
-        // =========================================================================
-        function toggleWeeklyDropdown(event) {
-            if (event) event.stopPropagation();
-            const dd = document.getElementById('weeklyHistoryDropdown');
-            const btn = document.getElementById('weeklyHistoryBtn');
-            if (!dd || !btn) return;
-            const willOpen = dd.classList.contains('hidden');
-            dd.classList.toggle('hidden');
-            if (willOpen) {
-                renderWeeklyDropdownList();
-                positionWeeklyDropdown();
+            const elMap = {
+                'ADAS 1': 'svcCountAdas1',
+                'ADAS 2': 'svcCountAdas2',
+                'ADAS 3': 'svcCountAdas3',
+                'SWS': 'svcCountSws',
+                'SAS': 'svcCountSas',
+                'All Sensor Learn': 'svcCountAllSensorLearn'
+            };
+
+            Object.entries(elMap).forEach(([svcName, elId]) => {
+                const el = document.getElementById(elId);
+                if (el) el.textContent = counts[svcName];
+            });
+
+            const totalBadge = document.getElementById('serviceCountTotalBadge');
+            if (totalBadge) {
+                totalBadge.textContent = `Total: ${totalOps} \u2022 ${totalOpsPts.toFixed(2)} KPI pts`;
             }
         }
 
@@ -2623,13 +2627,17 @@
                 'All Sensor Learn': 0
             };
 
-            const scoped = getScopedTickets(serviceCountScope, svcDayPicker.selectedDates);
-            const sourceList = scoped.rows;
+            const activeScope = (serviceCountScope === 'WEEK' || serviceCountScope === 'CUSTOM')
+                ? serviceCountScope
+                : 'TODAY';
+
+            const scoped = getScopedTickets(activeScope, svcDayPicker.selectedDates);
+            const sourceList = Array.isArray(scoped.rows) ? scoped.rows : [];
 
             let subtitleText = "Today's quantity tally across ADAS calibrations & sensor resets";
-            if (serviceCountScope === 'WEEK') {
+            if (activeScope === 'WEEK') {
                 subtitleText = `Mon\u2013Sat workweek tally (${sourceList.length} session${sourceList.length === 1 ? '' : 's'})`;
-            } else if (serviceCountScope === 'CUSTOM') {
+            } else if (activeScope === 'CUSTOM') {
                 subtitleText = `${scoped.label} \u2022 ${sourceList.length} session${sourceList.length === 1 ? '' : 's'}`;
             }
 
@@ -2640,19 +2648,27 @@
             const statusMode = statusFilterEl ? statusFilterEl.value : 'ACTIVE';
 
             sourceList.forEach(t => {
-                if (statusMode === 'ACTIVE' && t.status !== 'Completed' && t.status !== 'InProccess' && t.status !== 'Non Billable') {
+                if (!t || typeof t !== 'object') return;
+                const status = String(t.status || '');
+                if (statusMode === 'ACTIVE' && status !== 'Completed' && status !== 'InProccess' && status !== 'Non Billable') {
                     return;
                 }
                 for (let i = 1; i <= 5; i++) {
-                    const svc = t[`service${i}`];
+                    const rawSvc = t[`service${i}`];
+                    const svc = typeof rawSvc === 'string' ? rawSvc.trim() : '';
                     const qty = Math.max(0, parseInt(t[`qty${i}`], 10) || 0);
-                    if (svc && Object.prototype.hasOwnProperty.call(counts, svc)) {
+                    if (svc && qty > 0 && Object.prototype.hasOwnProperty.call(counts, svc)) {
                         counts[svc] += qty;
                     }
                 }
             });
 
-            const totalOps = Object.values(counts).reduce((sum, n) => sum + n, 0);
+            let totalOps = 0;
+            let totalOpPts = 0;
+            Object.entries(counts).forEach(([svcName, qty]) => {
+                totalOps += qty;
+                totalOpPts += qty * (SERVICE_WEIGHTS[svcName] || 0);
+            });
 
             const elMap = {
                 'ADAS 1': 'svcCountAdas1',
@@ -2665,12 +2681,12 @@
 
             Object.entries(elMap).forEach(([svcName, elId]) => {
                 const el = document.getElementById(elId);
-                if (el) el.textContent = counts[svcName];
+                if (el) el.textContent = String(counts[svcName]);
             });
 
             const totalBadge = document.getElementById('serviceCountTotalBadge');
             if (totalBadge) {
-                totalBadge.textContent = `${totalOps} Total Op${totalOps === 1 ? '' : 's'}`;
+                totalBadge.textContent = `Total: ${totalOps}`;
             }
         }
 
