@@ -360,10 +360,6 @@
                         <i class="fa-solid fa-calendar-check text-[#ff5520]"></i>
                         <span>Custom Days</span>
                     </button>
-                    <select id="serviceCountStatusFilter" onchange="updateServiceCountsCard()" title="Filter service counts by ticket status" class="px-3 py-1.5 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs font-bold outline-none cursor-pointer">
-                        <option value="ACTIVE">Active (Earned)</option>
-                        <option value="ALL">All Logged</option>
-                    </select>
                 </div>
             </div>
 
@@ -538,7 +534,12 @@
                     <div class="lg:col-span-3">
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="vinInput" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">VIN</label>
-                            <span id="vinCounter" class="text-xs font-mono font-bold text-slate-400">0/17</span>
+                            <div class="flex items-center gap-2">
+                                <span id="vinDuplicateBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>Duplicate VIN
+                                </span>
+                                <span id="vinCounter" class="text-xs font-mono font-bold text-slate-400">0/17</span>
+                            </div>
                         </div>
                         <input type="text" id="vinInput" maxlength="17" oninput="handleVinInput(this)" placeholder="17-CHAR VIN" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono text-sm outline-none">
                     </div>
@@ -644,7 +645,7 @@
                         <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] font-bold text-sm transition cursor-pointer">
                             Clear
                         </button>
-                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] hover:from-[#ff6838] hover:to-[#e83810] text-white font-extrabold text-sm shadow-lg shadow-[#f03e14]/30 transition flex items-center gap-2 cursor-pointer">
+                        <button type="submit" id="submitBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] hover:from-[#ff6838] hover:to-[#e83810] text-white font-extrabold text-sm shadow-lg shadow-[#f03e14]/30 transition flex items-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-check"></i>
                             <span id="submitBtnText">Add Ticket Entry</span>
                         </button>
@@ -837,6 +838,44 @@
             <div class="flex justify-end gap-3 pt-2">
                 <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 font-bold text-sm cursor-pointer">Cancel</button>
                 <button type="button" id="confirmModalYesBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm cursor-pointer">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Duplicate VIN Confirmation Modal -->
+    <div id="duplicateVinModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-[#190a0a] border border-amber-500/60 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-[#241208] border-b border-amber-500/40 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">Duplicate VIN Detected</h3>
+                        <p id="duplicateVinSubtitle" class="text-xs font-mono text-amber-200/90 mt-0.5">VIN: &mdash;</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDuplicateVinModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4">
+                <p class="text-sm text-slate-200 leading-relaxed">
+                    This VIN is already logged in an existing session. Do you still want to input this duplicate VIN?
+                </p>
+
+                <div id="duplicateVinMatchesList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                    <!-- Populated dynamically with matching session details -->
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-[#140707] border-t border-[#4a1c1c] flex flex-wrap items-center justify-end gap-3">
+                <button type="button" onclick="closeDuplicateVinModal()" class="px-4 py-2.5 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] font-bold text-sm transition cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmDuplicateVinSubmit()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Add Duplicate VIN</span>
+                </button>
             </div>
         </div>
     </div>
@@ -1034,6 +1073,32 @@
             DAILY_TARGET: 'mas_kpi_daily_target_v1'
         };
 
+        function safeStorageGet(key) {
+            try {
+                return localStorage.getItem(key);
+            } catch {
+                return null;
+            }
+        }
+
+        function safeStorageSet(key, value) {
+            try {
+                localStorage.setItem(key, value);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function safeStorageRemove(key) {
+            try {
+                localStorage.removeItem(key);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
         const KPI_CATEGORY_COLORS = {
             'Base Scan Weight (B)': '#ff5520',
             'ADAS 1': '#38bdf8',
@@ -1073,6 +1138,7 @@
         let toastTimer = null;
         let serviceCountScope = 'TODAY'; // 'TODAY' | 'WEEK' | 'CUSTOM'
         let makeMixMetric = 'COUNT';       // 'COUNT' | 'PTS'
+        let pendingDuplicateTicketData = null;
 
         // =========================================================================
         // 2. SECURITY & FORMATTING HELPERS
@@ -1279,14 +1345,24 @@
 
         function dismissEcuBlueScreen() {
             masLogoClickCount = 0;
-            document.getElementById('ecuBlueScreenModal').classList.add('hidden');
+            const modal = document.getElementById('ecuBlueScreenModal');
+            if (modal) modal.classList.add('hidden');
             showToast('ECU Module Rebooted — All Systems Nominal', 'info');
         }
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 const bsod = document.getElementById('ecuBlueScreenModal');
-                if (bsod && !bsod.classList.contains('hidden')) dismissEcuBlueScreen();
+                if (bsod && !bsod.classList.contains('hidden')) {
+                    dismissEcuBlueScreen();
+                    return;
+                }
+                closePasteModal();
+                closeWeeklySheetModal();
+                closeConfirmModal();
+                closeDuplicateVinModal();
+                closePieChartModal();
+                closeMakeMixModal();
             }
         });
 
@@ -1390,7 +1466,7 @@
 
         function getCelebratedMilestones(todayKey) {
             try {
-                const raw = localStorage.getItem(STORAGE_KEYS.MILESTONES);
+                const raw = safeStorageGet(STORAGE_KEYS.MILESTONES);
                 const parsed = raw ? JSON.parse(raw) : {};
                 return (parsed && parsed.date === todayKey && Array.isArray(parsed.levels)) ? parsed.levels : [];
             } catch {
@@ -1399,7 +1475,7 @@
         }
 
         function saveCelebratedMilestones(todayKey, levels) {
-            localStorage.setItem(STORAGE_KEYS.MILESTONES, JSON.stringify({ date: todayKey, levels }));
+            safeStorageSet(STORAGE_KEYS.MILESTONES, JSON.stringify({ date: todayKey, levels }));
         }
 
         function checkKpiShiftMilestones(currentEarnedPts, triggerCelebration = false) {
@@ -1473,7 +1549,7 @@
 
         function loadWeeklyArchive() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEYS.WEEKLY);
+                const raw = safeStorageGet(STORAGE_KEYS.WEEKLY);
                 const parsed = raw ? JSON.parse(raw) : {};
                 return (parsed && typeof parsed === 'object') ? parsed : {};
             } catch {
@@ -1672,40 +1748,40 @@
         });
 
         function syncWeeklyArchive(dateKey, dayTickets) {
-            const archive = loadWeeklyArchive();
-            archive[dateKey] = Array.isArray(dayTickets) ? dayTickets : [];
+            try {
+                const archive = loadWeeklyArchive();
+                archive[dateKey] = Array.isArray(dayTickets) ? dayTickets : [];
 
-            const validDates = new Set();
-            for (let i = 0; i < 7; i++) {
-                validDates.add(getLocalDateString(-i));
+                const validDates = new Set();
+                for (let i = 0; i < 7; i++) {
+                    validDates.add(getLocalDateString(-i));
+                }
+                Object.keys(archive).forEach(k => {
+                    if (!validDates.has(k)) delete archive[k];
+                });
+
+                safeStorageSet(STORAGE_KEYS.WEEKLY, JSON.stringify(archive));
+            } catch (err) {
+                console.warn('Weekly archive sync skipped:', err);
             }
-            Object.keys(archive).forEach(k => {
-                if (!validDates.has(k)) delete archive[k];
-            });
 
-            const totalOps = Object.values(counts).reduce((sum, n) => sum + n, 0);
-            const totalOpsPts = Object.entries(counts).reduce((sum, [svcName, qty]) => {
-                const weight = SERVICE_WEIGHTS[svcName] || 0;
-                return sum + (qty * weight);
-            }, 0);
+            renderWeeklyDropdownList();
+            if (serviceCountScope === 'CUSTOM') {
+                svcDayPicker.renderChips();
+            }
+            updateServiceCountsCard();
+        }
 
-            const elMap = {
-                'ADAS 1': 'svcCountAdas1',
-                'ADAS 2': 'svcCountAdas2',
-                'ADAS 3': 'svcCountAdas3',
-                'SWS': 'svcCountSws',
-                'SAS': 'svcCountSas',
-                'All Sensor Learn': 'svcCountAllSensorLearn'
-            };
-
-            Object.entries(elMap).forEach(([svcName, elId]) => {
-                const el = document.getElementById(elId);
-                if (el) el.textContent = counts[svcName];
-            });
-
-            const totalBadge = document.getElementById('serviceCountTotalBadge');
-            if (totalBadge) {
-                totalBadge.textContent = `Total: ${totalOps} \u2022 ${totalOpsPts.toFixed(2)} KPI pts`;
+        function toggleWeeklyDropdown(event) {
+            if (event) event.stopPropagation();
+            const dd = document.getElementById('weeklyHistoryDropdown');
+            const btn = document.getElementById('weeklyHistoryBtn');
+            if (!dd || !btn) return;
+            const willOpen = dd.classList.contains('hidden');
+            dd.classList.toggle('hidden');
+            if (willOpen) {
+                renderWeeklyDropdownList();
+                positionWeeklyDropdown();
             }
         }
 
@@ -1918,18 +1994,18 @@
         // =========================================================================
         function checkMidnightRollover(isLiveTick = false) {
             const today = getLocalDateString(0);
-            const storedDate = localStorage.getItem(STORAGE_KEYS.DATE);
+            const storedDate = safeStorageGet(STORAGE_KEYS.DATE);
 
             const dateTextEl = document.getElementById('shiftDateText');
             if (dateTextEl) dateTextEl.textContent = 'Today';
 
             if (storedDate && storedDate !== today) {
                 try {
-                    const prevRaw = localStorage.getItem(STORAGE_KEYS.TICKETS);
+                    const prevRaw = safeStorageGet(STORAGE_KEYS.TICKETS);
                     const prevTickets = prevRaw ? JSON.parse(prevRaw) : [];
                     if (Array.isArray(prevTickets) && prevTickets.length > 0) {
                         syncWeeklyArchive(storedDate, prevTickets);
-                        localStorage.setItem(STORAGE_KEYS.YESTERDAY, JSON.stringify({
+                        safeStorageSet(STORAGE_KEYS.YESTERDAY, JSON.stringify({
                             date: storedDate,
                             tickets: prevTickets
                         }));
@@ -1939,10 +2015,10 @@
                 }
 
                 tickets = [];
-                localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify([]));
+                safeStorageSet(STORAGE_KEYS.TICKETS, JSON.stringify([]));
                 syncWeeklyArchive(today, []);
-                localStorage.removeItem(STORAGE_KEYS.DRAFT);
-                localStorage.setItem(STORAGE_KEYS.DATE, today);
+                safeStorageRemove(STORAGE_KEYS.DRAFT);
+                safeStorageSet(STORAGE_KEYS.DATE, today);
 
                 if (isLiveTick) {
                     resetForm(true);
@@ -1951,7 +2027,7 @@
                     showToast('Midnight rollover: Started clean log for ' + today, 'info');
                 }
             } else if (!storedDate) {
-                localStorage.setItem(STORAGE_KEYS.DATE, today);
+                safeStorageSet(STORAGE_KEYS.DATE, today);
             }
 
             renderYesterdayBanner();
@@ -1964,7 +2040,7 @@
             if (!banner) return;
 
             try {
-                const raw = localStorage.getItem(STORAGE_KEYS.YESTERDAY);
+                const raw = safeStorageGet(STORAGE_KEYS.YESTERDAY);
                 if (!raw) {
                     banner.classList.add('hidden');
                     return;
@@ -1982,14 +2058,14 @@
         }
 
         function dismissYesterdayBanner() {
-            localStorage.removeItem(STORAGE_KEYS.YESTERDAY);
+            safeStorageRemove(STORAGE_KEYS.YESTERDAY);
             const banner = document.getElementById('yesterdayArchiveBanner');
             if (banner) banner.classList.add('hidden');
         }
 
         function downloadYesterdayCSV() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEYS.YESTERDAY);
+                const raw = safeStorageGet(STORAGE_KEYS.YESTERDAY);
                 if (!raw) return;
                 const archive = JSON.parse(raw);
                 if (!archive || !archive.tickets || archive.tickets.length === 0) return;
@@ -2002,7 +2078,7 @@
 
         function loadTickets() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEYS.TICKETS);
+                const raw = safeStorageGet(STORAGE_KEYS.TICKETS);
                 const parsed = raw ? JSON.parse(raw) : [];
                 tickets = Array.isArray(parsed) ? parsed : [];
             } catch {
@@ -2012,8 +2088,8 @@
 
         function saveTickets() {
             const today = getLocalDateString(0);
-            localStorage.setItem(STORAGE_KEYS.DATE, today);
-            localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+            safeStorageSet(STORAGE_KEYS.DATE, today);
+            safeStorageSet(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
             syncWeeklyArchive(today, tickets);
         }
 
@@ -2143,6 +2219,57 @@
             saveDraft();
         }
 
+        function findDuplicateVinMatches(vin, excludeTicketId = '') {
+            const normalizedVin = String(vin || '').trim().toUpperCase();
+            if (!normalizedVin) return [];
+
+            const archive = getArchiveWithLiveToday();
+            const todayKey = getLocalDateString(0);
+            const matches = [];
+            const seenIds = new Set();
+
+            for (let i = 0; i < 7; i++) {
+                const dateKey = getLocalDateString(-i);
+                const dayTickets = Array.isArray(archive[dateKey]) ? archive[dateKey] : [];
+                dayTickets.forEach(t => {
+                    if (!t || (excludeTicketId && t.id === excludeTicketId)) return;
+                    if (seenIds.has(t.id)) return;
+                    const tVin = String(t.vin || '').trim().toUpperCase();
+                    if (tVin && tVin === normalizedVin) {
+                        seenIds.add(t.id);
+                        matches.push({
+                            ...t,
+                            _shiftDate: dateKey,
+                            _displayDate: dateKey === todayKey ? 'Today' : formatShortDropdownDate(dateKey)
+                        });
+                    }
+                });
+            }
+
+            return matches;
+        }
+
+        function updateLiveVinDuplicateIndicator(vinValue) {
+            const badge = document.getElementById('vinDuplicateBadge');
+            if (!badge) return;
+
+            const normalized = String(vinValue || '').trim().toUpperCase();
+            if (normalized.length < 6) {
+                badge.classList.add('hidden');
+                return;
+            }
+
+            const editingId = document.getElementById('editingTicketId')?.value || '';
+            const matches = findDuplicateVinMatches(normalized, editingId);
+            if (matches.length > 0) {
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Logged (${matches.length})`;
+                badge.title = `VIN already logged in ${matches.length} existing session(s)`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
         function handleVinInput(el) {
             const start = el.selectionStart;
             el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2154,6 +2281,7 @@
             counter.className = el.value.length === 17
                 ? 'text-xs font-mono font-bold text-emerald-400'
                 : 'text-xs font-mono font-bold text-slate-400';
+            updateLiveVinDuplicateIndicator(el.value);
             saveDraft();
         }
 
@@ -2161,12 +2289,12 @@
             const make = document.getElementById('vehicleMake').value;
             const notice = document.getElementById('hondaSasNotice');
             if (make === 'Honda/Acura') {
-                notice.classList.remove('hidden');
+                if (notice) notice.classList.remove('hidden');
                 for (let i = 1; i <= 5; i++) {
                     const sel = document.getElementById(`service${i}`);
                     if (sel && sel.value === 'SAS') sel.value = 'All Sensor Learn';
                 }
-            } else {
+            } else if (notice) {
                 notice.classList.add('hidden');
             }
         }
@@ -2253,7 +2381,8 @@
         }
 
         function saveDraft() {
-            if (document.getElementById('editingTicketId').value) return;
+            const editingEl = document.getElementById('editingTicketId');
+            if (editingEl && editingEl.value) return;
             const draft = {
                 ticketType: document.getElementById('ticketType').value,
                 ticketNumber: document.getElementById('ticketNumber').value,
@@ -2268,12 +2397,12 @@
                     qty: document.getElementById(`qty${i}`).value
                 }))
             };
-            localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
+            safeStorageSet(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
         }
 
         function restoreDraft() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+                const raw = safeStorageGet(STORAGE_KEYS.DRAFT);
                 if (!raw) return;
                 const draft = JSON.parse(raw);
                 if (!draft) return;
@@ -2356,6 +2485,18 @@
                 updatedAt: new Date().toISOString()
             };
 
+            if (vin) {
+                const duplicateMatches = findDuplicateVinMatches(vin, editingId);
+                if (duplicateMatches.length > 0) {
+                    openDuplicateVinModal(ticketData, editingId, duplicateMatches);
+                    return;
+                }
+            }
+
+            commitTicketEntry(ticketData, editingId);
+        }
+
+        function commitTicketEntry(ticketData, editingId = '') {
             if (editingId) {
                 const idx = tickets.findIndex(t => t.id === editingId);
                 if (idx !== -1) tickets[idx] = ticketData;
@@ -2372,10 +2513,67 @@
             if (!celebratedMilestone) {
                 showToast(
                     editingId
-                        ? `Updated Ticket #${ticketNumber}`
-                        : `Added Ticket #${ticketNumber} (${ticketData.earnedPts.toFixed(2)} pts)`
+                        ? `Updated Ticket #${ticketData.ticketNumber}`
+                        : `Added Ticket #${ticketData.ticketNumber} (${ticketData.earnedPts.toFixed(2)} pts)`
                 );
             }
+        }
+
+        function openDuplicateVinModal(ticketData, editingId, matches) {
+            pendingDuplicateTicketData = { ticketData, editingId };
+
+            const subtitleEl = document.getElementById('duplicateVinSubtitle');
+            if (subtitleEl) {
+                subtitleEl.textContent = `VIN: ${ticketData.vin} \u2022 ${matches.length} existing match${matches.length === 1 ? '' : 'es'}`;
+            }
+
+            const listEl = document.getElementById('duplicateVinMatchesList');
+            if (listEl) {
+                listEl.innerHTML = matches.map(m => {
+                    const svcs = [];
+                    for (let i = 1; i <= 5; i++) {
+                        if (m[`service${i}`] && (parseInt(m[`qty${i}`], 10) || 0) > 0) {
+                            svcs.push(`${m[`service${i}`]} (\u00d7${m[`qty${i}`]})`);
+                        }
+                    }
+                    const svcText = svcs.length > 0 ? svcs.join(', ') : 'Scan Only';
+                    const ptsVal = Number(m.earnedPts || 0).toFixed(2);
+
+                    return `
+                        <div class="p-3.5 rounded-xl bg-[#120606] border border-[#4a1c1c] space-y-1.5 text-xs sm:text-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-xs">${escapeHtml(m._displayDate)} (${escapeHtml(m._shiftDate)})</span>
+                                    <span class="font-mono font-extrabold text-white">Ticket #${escapeHtml(m.ticketNumber)}</span>
+                                    <span class="text-slate-300">&bull; ${escapeHtml(m.ticketType)}</span>
+                                </div>
+                                <span class="font-mono font-black text-[#ff6b4a]">${ptsVal} pts</span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                                <span><strong class="text-white">${escapeHtml(m.vehicleMake)}</strong>${m.vehicleModel ? ` (${escapeHtml(m.vehicleModel)})` : ''} &mdash; ${escapeHtml(svcText)}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#240e0e] border border-[#592424] text-slate-200 font-semibold">${escapeHtml(m.status)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('duplicateVinModal').classList.remove('hidden');
+        }
+
+        function closeDuplicateVinModal() {
+            pendingDuplicateTicketData = null;
+            document.getElementById('duplicateVinModal').classList.add('hidden');
+        }
+
+        function confirmDuplicateVinSubmit() {
+            if (!pendingDuplicateTicketData) {
+                closeDuplicateVinModal();
+                return;
+            }
+            const { ticketData, editingId } = pendingDuplicateTicketData;
+            closeDuplicateVinModal();
+            commitTicketEntry(ticketData, editingId);
         }
 
         function resetForm(skipToast = false) {
@@ -2389,6 +2587,8 @@
             document.getElementById('earnedPtsInput').readOnly = true;
             document.getElementById('vinCounter').textContent = '0/17';
             document.getElementById('vinCounter').className = 'text-xs font-mono font-bold text-slate-400';
+            const dupBadge = document.getElementById('vinDuplicateBadge');
+            if (dupBadge) dupBadge.classList.add('hidden');
             lastTriggeredObdCode = '';
 
             for (let i = 1; i <= 5; i++) {
@@ -2513,17 +2713,17 @@
         function handleDailyTargetInput(el) {
             const raw = el.value.trim();
             if (raw === '') {
-                localStorage.removeItem(STORAGE_KEYS.DAILY_TARGET);
+                safeStorageRemove(STORAGE_KEYS.DAILY_TARGET);
             } else {
                 const parsed = Math.max(0, parseFloat(raw) || 0);
-                localStorage.setItem(STORAGE_KEYS.DAILY_TARGET, String(parsed));
+                safeStorageSet(STORAGE_KEYS.DAILY_TARGET, String(parsed));
             }
             const currentEarned = parseFloat(document.getElementById('statEarnedPts').textContent) || 0;
             updateDailyGoalProgress(currentEarned);
         }
 
         function restoreDailyTarget() {
-            const saved = localStorage.getItem(STORAGE_KEYS.DAILY_TARGET);
+            const saved = safeStorageGet(STORAGE_KEYS.DAILY_TARGET);
             const inputEl = document.getElementById('dailyKpiTargetInput');
             if (inputEl && saved !== null && saved !== '') {
                 inputEl.value = saved;
@@ -2644,13 +2844,11 @@
             const subtitleEl = document.getElementById('serviceCountSubtitle');
             if (subtitleEl) subtitleEl.textContent = subtitleText;
 
-            const statusFilterEl = document.getElementById('serviceCountStatusFilter');
-            const statusMode = statusFilterEl ? statusFilterEl.value : 'ACTIVE';
-
             sourceList.forEach(t => {
                 if (!t || typeof t !== 'object') return;
                 const status = String(t.status || '');
-                if (statusMode === 'ACTIVE' && status !== 'Completed' && status !== 'InProccess' && status !== 'Non Billable') {
+                // Only count services for tickets marked Completed or InProccess
+                if (status !== 'Completed' && status !== 'InProccess') {
                     return;
                 }
                 for (let i = 1; i <= 5; i++) {
@@ -2935,75 +3133,85 @@
         }
 
         function parseAndFillReport() {
-            const rawText = document.getElementById('pasteReportTextarea').value;
+            const textarea = document.getElementById('pasteReportTextarea');
+            const rawText = textarea ? textarea.value : '';
             if (!rawText.trim()) {
                 showToast('Please paste a session report first', 'error');
                 return;
             }
 
-            const sessionMatch = rawText.match(/Session:\s*([A-Z0-9-]+)/i);
-            if (sessionMatch) {
-                const tktEl = document.getElementById('ticketNumber');
-                tktEl.value = sessionMatch[1].trim().toUpperCase();
-                handleTicketNumberInput(tktEl);
-            }
-
-            const serviceLineMatch = rawText.match(/Service:\s*(.+)/i);
-            if (serviceLineMatch) {
-                const svcLine = serviceLineMatch[1].trim().toUpperCase();
-                document.getElementById('ticketType').value = svcLine.includes('IVS') ? 'Ivs ticket' : 'Post/Pre scan';
-
-                if (svcLine.includes('IN PROCESS') || svcLine.includes('INPROCCESS')) {
-                    document.getElementById('ticketStatus').value = 'InProccess';
-                } else if (svcLine.includes('NON BILLABLE')) {
-                    document.getElementById('ticketStatus').value = 'Non Billable';
-                } else {
-                    document.getElementById('ticketStatus').value = 'Completed';
-                }
-            }
-
-            let detectedMakeGroup = '';
-            const vehicleMatch = rawText.match(/Vehicle:\s*(.+)/i);
-            if (vehicleMatch) {
-                const vehicleLine = vehicleMatch[1].trim();
-                const vinMatch = vehicleLine.match(/\(([A-HJ-NPR-Z0-9]{17})\)/i);
-                if (vinMatch) {
-                    const vinEl = document.getElementById('vinInput');
-                    vinEl.value = vinMatch[1].toUpperCase();
-                    handleVinInput(vinEl);
-                }
-
-                const cleanVehicleDesc = vehicleLine.replace(/\([^)]*\)/g, '').trim();
-                detectedMakeGroup = mapRawMakeToGroup(cleanVehicleDesc);
-                document.getElementById('vehicleMake').value = detectedMakeGroup;
-                document.getElementById('vehicleModel').value = extractVehicleModel(cleanVehicleDesc);
-
-                if (detectedMakeGroup === 'Other') {
-                    document.getElementById('customMakeInput').classList.remove('hidden');
-                    document.getElementById('customMakeInput').value = cleanVehicleDesc.toUpperCase();
-                } else {
-                    document.getElementById('customMakeInput').classList.add('hidden');
-                }
-            }
-
-            const groupedServices = parseAdditionalServicesBlock(rawText, detectedMakeGroup === 'Honda/Acura');
-            for (let i = 1; i <= 5; i++) {
-                document.getElementById(`service${i}`).value = '';
-                document.getElementById(`qty${i}`).value = 0;
-            }
-
-            setVisibleServiceSlots(Math.min(5, Math.max(3, groupedServices.length)));
-            groupedServices.slice(0, 5).forEach((entry, idx) => {
-                const slot = idx + 1;
-                document.getElementById(`service${slot}`).value = entry.name;
-                document.getElementById(`qty${slot}`).value = entry.qty;
-            });
-
-            applyHondaSasRule();
-            recalculateKPI();
-            saveDraft();
+            // Close the modal immediately so it never stays stuck open
             closePasteModal();
-            showToast(`Auto-filled Ticket #${document.getElementById('ticketNumber').value || 'Report'}`);
+
+            try {
+                const sessionMatch = rawText.match(/Session:\s*([A-Z0-9-]+)/i);
+                if (sessionMatch) {
+                    const tktEl = document.getElementById('ticketNumber');
+                    tktEl.value = sessionMatch[1].trim().toUpperCase();
+                    handleTicketNumberInput(tktEl);
+                }
+
+                const serviceLineMatch = rawText.match(/Service:\s*(.+)/i);
+                if (serviceLineMatch) {
+                    const svcLine = serviceLineMatch[1].trim().toUpperCase();
+                    document.getElementById('ticketType').value = svcLine.includes('IVS') ? 'Ivs ticket' : 'Post/Pre scan';
+
+                    if (svcLine.includes('IN PROCESS') || svcLine.includes('INPROCCESS')) {
+                        document.getElementById('ticketStatus').value = 'InProccess';
+                    } else if (svcLine.includes('NON BILLABLE')) {
+                        document.getElementById('ticketStatus').value = 'Non Billable';
+                    } else {
+                        document.getElementById('ticketStatus').value = 'Completed';
+                    }
+                }
+
+                let detectedMakeGroup = '';
+                const vehicleMatch = rawText.match(/Vehicle:\s*(.+)/i);
+                if (vehicleMatch) {
+                    const vehicleLine = vehicleMatch[1].trim();
+                    const vinMatch = vehicleLine.match(/\(([A-HJ-NPR-Z0-9]{17})\)/i);
+                    if (vinMatch) {
+                        const vinEl = document.getElementById('vinInput');
+                        vinEl.value = vinMatch[1].toUpperCase();
+                        handleVinInput(vinEl);
+                    }
+
+                    const cleanVehicleDesc = vehicleLine.replace(/\([^)]*\)/g, '').trim();
+                    detectedMakeGroup = mapRawMakeToGroup(cleanVehicleDesc);
+                    document.getElementById('vehicleMake').value = detectedMakeGroup;
+                    document.getElementById('vehicleModel').value = extractVehicleModel(cleanVehicleDesc);
+
+                    if (detectedMakeGroup === 'Other') {
+                        document.getElementById('customMakeInput').classList.remove('hidden');
+                        document.getElementById('customMakeInput').value = cleanVehicleDesc.toUpperCase();
+                    } else {
+                        document.getElementById('customMakeInput').classList.add('hidden');
+                    }
+                }
+
+                const groupedServices = parseAdditionalServicesBlock(rawText, detectedMakeGroup === 'Honda/Acura');
+                for (let i = 1; i <= 5; i++) {
+                    document.getElementById(`service${i}`).value = '';
+                    document.getElementById(`qty${i}`).value = 0;
+                }
+
+                setVisibleServiceSlots(Math.min(5, Math.max(3, groupedServices.length)));
+                groupedServices.slice(0, 5).forEach((entry, idx) => {
+                    const slot = idx + 1;
+                    document.getElementById(`service${slot}`).value = entry.name;
+                    document.getElementById(`qty${slot}`).value = entry.qty;
+                });
+
+                applyHondaSasRule();
+                recalculateKPI();
+                saveDraft();
+                showToast(`Auto-filled Ticket #${document.getElementById('ticketNumber').value || 'Report'}`);
+            } catch (err) {
+                console.error('Report auto-fill error:', err);
+                showToast('Report parsed with partial data — please verify fields', 'warning');
+            } finally {
+                closePasteModal();
+            }
         }
 
         // =========================================================================
@@ -3225,12 +3433,21 @@
 
         // --- KPI Breakdown Pie Chart Modal ---
         function openPieChartModal() {
+            const modal = document.getElementById('pieChartModal');
+            if (!modal) return;
             populateScopeSelectOptions('pieChartScope');
-            document.getElementById('pieChartScope').value = 'TODAY';
-            document.getElementById('pieCustomDaysPanel').classList.add('hidden');
+            const scopeEl = document.getElementById('pieChartScope');
+            if (scopeEl) scopeEl.value = 'TODAY';
+            const panel = document.getElementById('pieCustomDaysPanel');
+            if (panel) panel.classList.add('hidden');
             updatePieCustomToggleBtnStyle(false);
             renderKpiPieChart();
-            document.getElementById('pieChartModal').classList.remove('hidden');
+            modal.classList.remove('hidden');
+        }
+
+        function closePieChartModal() {
+            const modal = document.getElementById('pieChartModal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function closePieChartModal() {
@@ -3359,12 +3576,21 @@
 
         // --- Vehicle Make Mix Modal ---
         function openMakeMixModal() {
+            const modal = document.getElementById('makeMixModal');
+            if (!modal) return;
             populateScopeSelectOptions('makeMixScope');
-            document.getElementById('makeMixScope').value = 'TODAY';
-            document.getElementById('makeMixCustomDaysPanel').classList.add('hidden');
+            const scopeEl = document.getElementById('makeMixScope');
+            if (scopeEl) scopeEl.value = 'TODAY';
+            const panel = document.getElementById('makeMixCustomDaysPanel');
+            if (panel) panel.classList.add('hidden');
             updateMakeMixCustomToggleBtnStyle(false);
             setMakeMixMetric('COUNT');
-            document.getElementById('makeMixModal').classList.remove('hidden');
+            modal.classList.remove('hidden');
+        }
+
+        function closeMakeMixModal() {
+            const modal = document.getElementById('makeMixModal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function closeMakeMixModal() {
@@ -3499,6 +3725,32 @@
             restoreDraft();
             renderTable();
             updateDashboard(false);
+
+            const ticketFormEl = document.getElementById('ticketForm');
+            if (ticketFormEl) {
+                ticketFormEl.addEventListener('submit', (e) => {
+                    if (!e.defaultPrevented) {
+                        handleFormSubmit(e);
+                    }
+                });
+            }
+
+            // Allow clicking outside modal content on backdrop to close any open modal
+            [
+                ['pasteModal', closePasteModal],
+                ['weeklySheetModal', closeWeeklySheetModal],
+                ['confirmModal', closeConfirmModal],
+                ['duplicateVinModal', closeDuplicateVinModal],
+                ['pieChartModal', closePieChartModal],
+                ['makeMixModal', closeMakeMixModal]
+            ].forEach(([modalId, closeFn]) => {
+                const modalEl = document.getElementById(modalId);
+                if (modalEl) {
+                    modalEl.addEventListener('click', (e) => {
+                        if (e.target === modalEl) closeFn();
+                    });
+                }
+            });
 
             // Check every 30 seconds for midnight rollover
             setInterval(() => checkMidnightRollover(true), 30000);
