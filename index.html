@@ -3114,6 +3114,11 @@
                 if (upperBlock.startsWith('CALIBRATION')) {
                     const levelMatch = block.match(/Calibration Level:\s*Level\s*([123])/i);
                     mappedService = levelMatch ? `ADAS ${levelMatch[1]}` : 'ADAS 1';
+                } else if (
+                    upperBlock.startsWith('PROGRAMMING') ||
+                    upperBlock.startsWith('INITIALIZATION')
+                ) {
+                    mappedService = 'ADAS 1';
                 } else if (upperBlock.startsWith('SAS RESET') || /\bSAS\b/.test(upperBlock)) {
                     mappedService = isHondaAcura ? 'All Sensor Learn' : 'SAS';
                 } else if (upperBlock.startsWith('SWS RESET') || /\bSWS\b/.test(upperBlock)) {
