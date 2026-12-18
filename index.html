@@ -3144,15 +3144,29 @@
             closePasteModal();
 
             try {
-                const sessionMatch = rawText.match(/Session:\s*([A-Z0-9-]+)/i);
-                if (sessionMatch) {
+                // Detect alternate ticket-view paste format (e.g., Appointment Time / Ticket # ... Session # ... / Session Status:)
+                const isAppointmentTicketFormat =
+                    /\bAppointment Time:\s*/i.test(rawText) &&
+                    /\bSession\s*#?\s*\d+/i.test(rawText) &&
+                    /\bSession Status:\s*/i.test(rawText);
+
+                const sessionMatch = rawText.match(/Session\s*[:#]\s*([A-Z0-9-]+)/i);
+                const ticketHashMatch = rawText.match(/Ticket\s*#\s*([A-Z0-9-]+)/i);
+                if (sessionMatch || ticketHashMatch) {
                     const tktEl = document.getElementById('ticketNumber');
-                    tktEl.value = sessionMatch[1].trim().toUpperCase();
+                    tktEl.value = (sessionMatch ? sessionMatch[1] : ticketHashMatch[1]).trim().toUpperCase();
                     handleTicketNumberInput(tktEl);
                 }
 
                 const serviceLineMatch = rawText.match(/Service:\s*(.+)/i);
-                if (serviceLineMatch) {
+                const ticketTypeLineMatch = rawText.match(/Ticket Type:\s*(.+)/i);
+                if (isAppointmentTicketFormat) {
+                    document.getElementById('ticketStatus').value = 'Non Billable';
+                    if (ticketTypeLineMatch) {
+                        const typeLine = ticketTypeLineMatch[1].trim().toUpperCase();
+                        document.getElementById('ticketType').value = typeLine.includes('IVS') ? 'Ivs ticket' : 'Post/Pre scan';
+                    }
+                } else if (serviceLineMatch) {
                     const svcLine = serviceLineMatch[1].trim().toUpperCase();
                     document.getElementById('ticketType').value = svcLine.includes('IVS') ? 'Ivs ticket' : 'Post/Pre scan';
 
@@ -3167,8 +3181,15 @@
 
                 let detectedMakeGroup = '';
                 const vehicleMatch = rawText.match(/Vehicle:\s*(.+)/i);
-                if (vehicleMatch) {
-                    const vehicleLine = vehicleMatch[1].trim();
+                const standaloneVehicleMatch = !vehicleMatch
+                    ? rawText.match(/^\s*((?:19|20)\d{2}\s+[^\n()]+?\([A-HJ-NPR-Z0-9]{17}\))\s*$/im)
+                    : null;
+                const matchedVehicleText = vehicleMatch
+                    ? vehicleMatch[1].trim()
+                    : (standaloneVehicleMatch ? standaloneVehicleMatch[1].trim() : '');
+
+                if (matchedVehicleText) {
+                    const vehicleLine = matchedVehicleText;
                     const vinMatch = vehicleLine.match(/\(([A-HJ-NPR-Z0-9]{17})\)/i);
                     if (vinMatch) {
                         const vinEl = document.getElementById('vinInput');
@@ -3754,6 +3775,71 @@
 
             // Check every 30 seconds for midnight rollover
             setInterval(() => checkMidnightRollover(true), 30000);
+        });
+
+        // =========================================================================
+        // 15. REAL-TIME MULTI-TAB SYNCHRONIZATION & ANTI-OVERWRITE PROTECTION
+        // =========================================================================
+        function syncFromStorageState(notifyUser = false) {
+            const today = getLocalDateString(0);
+            const storedDate = safeStorageGet(STORAGE_KEYS.DATE);
+            if (storedDate && storedDate !== today) {
+                checkMidnightRollover(true);
+                return;
+            }
+
+            const prevSignature = JSON.stringify(tickets);
+            loadTickets();
+            const nextSignature = JSON.stringify(tickets);
+
+            if (prevSignature !== nextSignature) {
+                renderTable();
+                updateDashboard(false);
+                renderWeeklyDropdownList();
+
+                const pieModal = document.getElementById('pieChartModal');
+                if (pieModal && !pieModal.classList.contains('hidden')) {
+                    renderKpiPieChart();
+                }
+                const makeModal = document.getElementById('makeMixModal');
+                if (makeModal && !makeModal.classList.contains('hidden')) {
+                    renderMakeMixChart();
+                }
+
+                if (notifyUser) {
+                    showToast(`Synced ${tickets.length} ticket(s) from another tab`, 'info', 2200);
+                }
+            }
+        }
+
+        // Fires automatically in all other open tabs whenever localStorage changes
+        window.addEventListener('storage', (e) => {
+            if (!e.key) {
+                syncFromStorageState(true);
+                return;
+            }
+            if (
+                e.key === STORAGE_KEYS.TICKETS ||
+                e.key === STORAGE_KEYS.WEEKLY ||
+                e.key === STORAGE_KEYS.DATE
+            ) {
+                syncFromStorageState(true);
+            } else if (e.key === STORAGE_KEYS.DAILY_TARGET) {
+                restoreDailyTarget();
+                const currentEarned = parseFloat(document.getElementById('statEarnedPts')?.textContent) || 0;
+                updateDailyGoalProgress(currentEarned);
+            }
+        });
+
+        // Also re-sync whenever a tab becomes visible or regains focus, and before unload
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                syncFromStorageState(false);
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            syncFromStorageState(false);
         });
     </script>
 </body>
