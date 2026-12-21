@@ -279,6 +279,16 @@
                     </div>
                     <p id="dailyGoalStatusText" class="text-xs font-semibold text-slate-300">Enter a daily goal above to track progress</p>
                 </div>
+
+                <!-- Hourly Pace & Average KPI per Ticket -->
+                <div class="mt-3 pt-2.5 border-t border-[#3d1717] flex items-center justify-between gap-2 text-xs font-mono">
+                    <span class="text-slate-300" title="Average earned KPI points per active ticket">
+                        Avg: <strong id="statAvgPtsPerTicket" class="text-white">0.00</strong> pts/tkt
+                    </span>
+                    <span class="text-slate-300" title="Earned KPI points per hour since today's first logged ticket">
+                        Pace: <strong id="statHourlyPace" class="text-cyan-300">0.00</strong> pts/hr
+                    </span>
+                </div>
             </div>
 
             <!-- Completed & InProccess Count -->
@@ -527,8 +537,8 @@
                     </div>
 
                     <div class="lg:col-span-2">
-                        <label for="vehicleModel" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Model <span class="text-slate-400 font-normal normal-case">(Opt)</span></label>
-                        <input type="text" id="vehicleModel" oninput="forceUppercaseInput(this)" placeholder="ACCORD / F-150" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-semibold text-sm outline-none">
+                        <label for="vehicleModel" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Year / Model <span class="text-slate-400 font-normal normal-case">(Opt)</span></label>
+                        <input type="text" id="vehicleModel" oninput="forceUppercaseInput(this)" placeholder="2024 OUTBACK / F-150" class="w-full px-3.5 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-semibold text-sm outline-none">
                     </div>
 
                     <div class="lg:col-span-3">
@@ -1028,6 +1038,9 @@
         <div id="toastBox" class="px-4 py-3 rounded-xl bg-[#190a0a] border border-[#ff5520]/60 shadow-2xl flex items-center gap-3">
             <i id="toastIcon" class="fa-solid fa-circle-check text-[#ff5520] text-lg shrink-0"></i>
             <span id="toastMessage" class="text-sm font-bold text-white leading-snug">Saved</span>
+            <button type="button" id="toastUndoBtn" onclick="triggerToastUndo()" class="hidden ml-1 px-2.5 py-1 rounded-lg bg-[#f03e14] hover:bg-[#ff5520] text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer shrink-0">
+                Undo
+            </button>
         </div>
     </div>
 
@@ -1136,6 +1149,7 @@
         let currentModalSheetRows = [];
         let currentModalSheetLabel = 'Workweek_Mon_Sat';
         let toastTimer = null;
+        let toastUndoCallback = null;
         let serviceCountScope = 'TODAY'; // 'TODAY' | 'WEEK' | 'CUSTOM'
         let makeMixMetric = 'COUNT';       // 'COUNT' | 'PTS'
         let pendingDuplicateTicketData = null;
@@ -1150,6 +1164,89 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'success', duration = 3000, onUndo = null) {
+            const toastEl = document.getElementById('toastNotification');
+            const boxEl = document.getElementById('toastBox');
+            const iconEl = document.getElementById('toastIcon');
+            const msgEl = document.getElementById('toastMessage');
+            const undoBtn = document.getElementById('toastUndoBtn');
+            if (!toastEl || !boxEl || !iconEl || !msgEl) return;
+
+            msgEl.textContent = message;
+            toastUndoCallback = typeof onUndo === 'function' ? onUndo : null;
+
+            if (undoBtn) {
+                undoBtn.classList.toggle('hidden', !toastUndoCallback);
+            }
+
+            // Allow clicking the Undo button when present
+            toastEl.classList.toggle('pointer-events-none', !toastUndoCallback);
+            toastEl.classList.toggle('pointer-events-auto', Boolean(toastUndoCallback));
+
+            const styles = {
+                success: {
+                    box: 'px-4 py-3 rounded-xl bg-[#190a0a] border border-emerald-500/60 shadow-2xl flex items-center gap-3',
+                    icon: 'fa-solid fa-circle-check text-emerald-400 text-lg shrink-0'
+                },
+                error: {
+                    box: 'px-4 py-3 rounded-xl bg-[#190a0a] border border-rose-500/70 shadow-2xl flex items-center gap-3',
+                    icon: 'fa-solid fa-circle-exclamation text-rose-400 text-lg shrink-0'
+                },
+                warning: {
+                    box: 'px-4 py-3 rounded-xl bg-[#1f1205] border border-amber-400/70 shadow-2xl flex items-center gap-3',
+                    icon: 'fa-solid fa-triangle-exclamation text-amber-400 text-lg shrink-0'
+                },
+                info: {
+                    box: 'px-4 py-3 rounded-xl bg-[#190a0a] border border-[#ff5520]/60 shadow-2xl flex items-center gap-3',
+                    icon: 'fa-solid fa-circle-info text-[#ff5520] text-lg shrink-0'
+                },
+                cyan: {
+                    box: 'px-4 py-3 rounded-xl bg-[#06181c] border border-cyan-400/70 shadow-2xl flex items-center gap-3',
+                    icon: 'fa-solid fa-satellite-dish text-cyan-300 text-lg shrink-0'
+                },
+                hud: {
+                    box: 'px-4 py-3 rounded-xl bg-[#081526] border border-sky-400/70 shadow-2xl flex items-center gap-3',
+                    icon: 'fa-solid fa-microchip text-sky-300 text-lg shrink-0'
+                },
+                milestone: {
+                    box: 'px-4 py-3 rounded-xl bg-[#241605] border border-amber-400 shadow-2xl flex items-center gap-3',
+                    icon: 'fa-solid fa-trophy text-amber-300 text-lg shrink-0'
+                }
+            };
+
+            const selectedStyle = styles[type] || styles.info;
+            boxEl.className = selectedStyle.box;
+            iconEl.className = selectedStyle.icon;
+
+            toastEl.classList.remove('translate-y-24', 'opacity-0');
+            toastEl.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('translate-y-0', 'opacity-100');
+                toastEl.classList.add('translate-y-24', 'opacity-0');
+                toastEl.classList.add('pointer-events-none');
+                toastEl.classList.remove('pointer-events-auto');
+                toastUndoCallback = null;
+                if (undoBtn) undoBtn.classList.add('hidden');
+            }, duration);
+        }
+
+        function triggerToastUndo() {
+            if (typeof toastUndoCallback !== 'function') return;
+            const fn = toastUndoCallback;
+            toastUndoCallback = null;
+            clearTimeout(toastTimer);
+            const toastEl = document.getElementById('toastNotification');
+            const undoBtn = document.getElementById('toastUndoBtn');
+            if (undoBtn) undoBtn.classList.add('hidden');
+            if (toastEl) {
+                toastEl.classList.add('pointer-events-none');
+                toastEl.classList.remove('pointer-events-auto');
+            }
+            fn();
         }
 
         function showToast(message, type = 'success', duration = 3000) {
@@ -2674,19 +2771,23 @@
         }
 
         function deleteTicket(id) {
-            const t = tickets.find(item => item.id === id);
-            if (!t) return;
-            openConfirmModal(
-                'Delete Ticket Entry',
-                `Remove Ticket #${t.ticketNumber} (${t.vehicleMake}) from today's log?`,
-                () => {
-                    tickets = tickets.filter(item => item.id !== id);
-                    saveTickets();
-                    renderTable();
-                    updateDashboard(false);
-                    showToast(`Deleted Ticket #${t.ticketNumber}`);
-                }
-            );
+            const idx = tickets.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            const removedTicket = tickets[idx];
+
+            tickets = tickets.filter(item => item.id !== id);
+            saveTickets();
+            renderTable();
+            updateDashboard(false);
+
+            showToast(`Deleted Ticket #${removedTicket.ticketNumber}`, 'info', 6000, () => {
+                const restoreIdx = Math.min(idx, tickets.length);
+                tickets.splice(restoreIdx, 0, removedTicket);
+                saveTickets();
+                renderTable();
+                updateDashboard(false);
+                showToast(`Restored Ticket #${removedTicket.ticketNumber}`, 'success');
+            });
         }
 
         function confirmClearAllToday() {
@@ -2694,6 +2795,7 @@
                 showToast("Today's log is already empty", 'info');
                 return;
             }
+            const snapshot = tickets.map(t => ({ ...t }));
             openConfirmModal(
                 "Clear Today's Log",
                 `Are you sure you want to delete all ${tickets.length} logged ticket(s) for today?`,
@@ -2702,7 +2804,13 @@
                     saveTickets();
                     renderTable();
                     updateDashboard(false);
-                    showToast("Cleared today's log");
+                    showToast(`Cleared ${snapshot.length} ticket(s)`, 'info', 7000, () => {
+                        tickets = snapshot;
+                        saveTickets();
+                        renderTable();
+                        updateDashboard(false);
+                        showToast(`Restored ${snapshot.length} ticket(s)`, 'success');
+                    });
                 }
             );
         }
@@ -2926,6 +3034,26 @@
             updateDailyGoalProgress(earnedPts);
             updateServiceCountsCard();
 
+            // Update Average KPI per Ticket & Hourly Pace
+            const activeCount = completedCount + inProcessCount + nonBillableCount;
+            const avgPts = activeCount > 0 ? (earnedPts / activeCount) : 0;
+            const avgEl = document.getElementById('statAvgPtsPerTicket');
+            if (avgEl) avgEl.textContent = avgPts.toFixed(2);
+
+            let hourlyPace = 0;
+            if (earnedPts > 0 && tickets.length > 0) {
+                const timestamps = tickets
+                    .map(t => Date.parse(t.updatedAt))
+                    .filter(ts => Number.isFinite(ts));
+                if (timestamps.length > 0) {
+                    const earliestTs = Math.min(...timestamps);
+                    const elapsedHours = Math.max(0.25, (Date.now() - earliestTs) / 3600000);
+                    hourlyPace = earnedPts / elapsedHours;
+                }
+            }
+            const paceEl = document.getElementById('statHourlyPace');
+            if (paceEl) paceEl.textContent = hourlyPace.toFixed(2);
+
             const total = scanCount + ivsCount + inProcessCount + nonBillableCount;
             if (total > 0) {
                 const scanPct = (scanCount / total) * 100;
@@ -2985,33 +3113,34 @@
 
             let filteredEarnedSum = 0;
 
+            const entryIndexMap = new Map(tickets.map((item, idx) => [item.id, idx + 1]));
+
+            const statusBadgeMap = {
+                'Completed': '<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i>Completed</span>',
+                'InProccess': '<span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs whitespace-nowrap"><i class="fa-solid fa-wrench mr-1"></i>InProccess</span>',
+                'Non Billable': '<span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-xs whitespace-nowrap"><i class="fa-solid fa-ban mr-1"></i>Non Billable</span>'
+            };
+
             tbody.innerHTML = filtered.map((t, index) => {
                 const pts = parseFloat(t.earnedPts) || 0;
                 if (t.status === 'Completed' || t.status === 'InProccess' || t.status === 'Non Billable') {
                     filteredEarnedSum += pts;
                 }
 
-                const entryNumber = tickets.findIndex(item => item.id === t.id) + 1 || (index + 1);
+                const entryNumber = entryIndexMap.get(t.id) || (index + 1);
 
                 const typeBadge = t.ticketType === 'Ivs ticket'
                     ? '<span class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-200 font-bold text-xs whitespace-nowrap">Ivs ticket</span>'
                     : '<span class="px-2.5 py-1 rounded-lg bg-[#f03e14]/20 border border-[#f03e14]/40 text-[#ff947d] font-bold text-xs whitespace-nowrap">Post/Pre scan</span>';
 
-                let statusBadge = '';
-                if (t.status === 'Completed') {
-                    statusBadge = '<span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i>Completed</span>';
-                } else if (t.status === 'InProccess') {
-                    statusBadge = '<span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs whitespace-nowrap"><i class="fa-solid fa-wrench mr-1"></i>InProccess</span>';
-                } else {
-                    statusBadge = '<span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-xs whitespace-nowrap"><i class="fa-solid fa-ban mr-1"></i>Non Billable</span>';
-                }
+                const statusBadge = statusBadgeMap[t.status] || statusBadgeMap['Non Billable'];
 
                 const servicePills = [];
                 for (let i = 1; i <= 5; i++) {
                     const s = t[`service${i}`];
                     const q = parseInt(t[`qty${i}`], 10) || 0;
                     if (s && q > 0) {
-                        servicePills.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#240e0e] border border-[#592424] text-slate-100 text-xs font-semibold">${escapeHtml(s)} <strong class="text-[#ff6b4a] font-mono">&times;${q}</strong></span>`);
+                        servicePills.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#240e0e] border border-[#592424] text-slate-100 text-xs font-semibold">${escapeHtml(s)} <strong class="text-[#ff6b4a] font-mono">&times;${q}</strong></span>`);
                     }
                 }
                 const servicesHtml = servicePills.length > 0
@@ -3022,29 +3151,24 @@
 
                 return `
                     <tr class="hover:bg-[#240e0e]/75 transition">
-                        <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-400 whitespace-nowrap">${entryNumber}</td>
-                        <td class="py-3.5 px-4">${typeBadge}</td>
-                        <td class="py-3.5 px-4 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(t.ticketNumber)}</td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
+                        <td class="py-3 px-4 text-center font-mono font-bold text-slate-400 whitespace-nowrap">${entryNumber}</td>
+                        <td class="py-3 px-4">${typeBadge}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(t.ticketNumber)}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
                             <div class="font-bold text-white">${escapeHtml(t.vehicleMake)}${t.vehicleModel ? ` <span class="text-xs font-semibold text-slate-300">&bull; ${escapeHtml(t.vehicleModel)}</span>` : ''}</div>
                             <div class="text-xs font-mono text-slate-300">${bDisplay}</div>
                         </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
-                            ${t.vin ? `
-                                <button type="button" onclick="copyTextToClipboard('${escapeHtml(t.vin)}', 'Copied VIN ${escapeHtml(t.vin)}')" title="Click to copy VIN" class="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm text-slate-200 hover:text-[#ff6b4a] bg-[#120606] px-2.5 py-1 rounded-lg border border-[#3d1717] cursor-pointer">
-                                    <span>${escapeHtml(t.vin)}</span>
-                                    <i class="fa-regular fa-copy text-xs opacity-75"></i>
-                                </button>
-                            ` : '<span class="text-slate-500 text-xs">&mdash;</span>'}
+                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-slate-200 whitespace-nowrap">
+                            ${t.vin ? escapeHtml(t.vin) : '<span class="text-slate-500 text-xs">&mdash;</span>'}
                         </td>
-                        <td class="py-3.5 px-4">${servicesHtml}</td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-4">${servicesHtml}</td>
+                        <td class="py-3 px-4">
                             <button type="button" onclick="cycleStatus('${t.id}')" title="Click to cycle status" class="cursor-pointer hover:opacity-85 transition">
                                 ${statusBadge}
                             </button>
                         </td>
-                        <td class="py-3.5 px-4 text-right font-mono font-black text-base sm:text-lg text-[#ff6b4a] whitespace-nowrap">${pts.toFixed(2)}</td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td class="py-3 px-4 text-right font-mono font-black text-base sm:text-lg text-[#ff6b4a] whitespace-nowrap">${pts.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5">
                                 <button type="button" onclick="editTicket('${t.id}')" title="Edit Ticket" class="p-2 rounded-lg bg-[#240e0e] hover:bg-[#381616] text-slate-200 hover:text-white border border-[#592424] transition cursor-pointer">
                                     <i class="fa-solid fa-pen-to-square"></i>
@@ -3095,10 +3219,12 @@
         }
 
         function extractVehicleModel(cleanVehicleDesc) {
+            const yearMatch = cleanVehicleDesc.match(/^\b((?:19|20)\d{2})\b\s*/i);
+            const year = yearMatch ? `${yearMatch[1]} ` : '';
             let str = cleanVehicleDesc.replace(/^\b(19|20)\d{2}\b\s*/i, '').trim();
             const makeRegex = /^(BMW|MINI|CHRYSLER|DODGE|JEEP|RAM|FIAT|ALFA ROMEO|FCA|FORD|LINCOLN|MERCURY|CHEVROLET|CHEVY|GMC|BUICK|CADILLAC|GM|PONTIAC|SATURN|HONDA|ACURA|HYUNDAI|KIA|GENESIS|JAGUAR|LAND ROVER|RANGE ROVER|JLR|MAZDA|MITSUBISHI|NISSAN|INFINITI|SUBARU|TOYOTA|SCION|LEXUS|VOLKSWAGEN|VW|AUDI|PORSCHE|VOLVO)\b[\s-]*/i;
             str = str.replace(makeRegex, '').trim();
-            return str.toUpperCase();
+            return `${year}${str}`.trim().toUpperCase();
         }
 
         function parseAdditionalServicesBlock(reportText, isHondaAcura) {
@@ -3476,10 +3602,6 @@
             if (modal) modal.classList.add('hidden');
         }
 
-        function closePieChartModal() {
-            document.getElementById('pieChartModal').classList.add('hidden');
-        }
-
         function updatePieCustomToggleBtnStyle(isActive) {
             const btn = document.getElementById('pieCustomDaysToggleBtn');
             if (!btn) return;
@@ -3617,10 +3739,6 @@
         function closeMakeMixModal() {
             const modal = document.getElementById('makeMixModal');
             if (modal) modal.classList.add('hidden');
-        }
-
-        function closeMakeMixModal() {
-            document.getElementById('makeMixModal').classList.add('hidden');
         }
 
         function setMakeMixMetric(metric) {
