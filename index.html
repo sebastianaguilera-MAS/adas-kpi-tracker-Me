@@ -2320,10 +2320,13 @@
 
             const paceEl = document.getElementById('statHourlyPace');
             if (paceEl) {
+                const WORK_HOURS = 8; // 8-hour workday (excludes 1-hour lunch)
+                const LUNCH_HOURS = 1; // 9-hour total shift span (8h work + 1h lunch)
                 let pace = 0;
-                if (activeCount > 0 && earliestTs !== null) {
-                    const elapsedHours = Math.max(0.25, (Date.now() - earliestTs) / 3600000);
-                    pace = earnedPts / elapsedHours;
+                if (activeCount > 0) {
+                    const totalShiftHours = WORK_HOURS + LUNCH_HOURS;
+                    pace = earnedPts / WORK_HOURS;
+                    paceEl.title = `Based on ${WORK_HOURS} work hrs (+ ${LUNCH_HOURS} hr lunch = ${totalShiftHours} hr shift)`;
                 }
                 paceEl.textContent = pace.toFixed(2);
             }
