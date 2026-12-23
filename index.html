@@ -2136,6 +2136,15 @@
             } else {
                 tickets.push(ticketData);
             }
+            // Invalidate cached reference photo for this ticket's vehicle so updates fetch a fresh match
+            const yearMatch = String(ticketData.vehicleModel || '').match(/^\b((?:19|20)\d{2})\b/);
+            const cleanMake = String(ticketData.vehicleMake || '').split('/')[0].trim();
+            const cleanModel = String(ticketData.vehicleModel || '').replace(/^\b(?:19|20)\d{2}\b\s*/i, '').trim();
+            const cacheKey = [yearMatch ? yearMatch[1] : '', cleanMake, cleanModel].filter(Boolean).join(' ').trim().toUpperCase();
+            if (cacheKey) wikiVehiclePhotoCache.delete(cacheKey);
+            const fallbackKey = [cleanMake, cleanModel].filter(Boolean).join(' ').trim().toUpperCase();
+            if (fallbackKey) wikiVehiclePhotoCache.delete(fallbackKey);
+
             saveTickets();
             safeStorageRemove(STORAGE_KEYS.DRAFT);
             resetForm(true);
@@ -2143,6 +2152,10 @@
             const celebrated = updateDashboard(true);
             if (!celebrated) {
                 showToast(editingId ? `Updated Ticket #${ticketData.ticketNumber}` : `Added Ticket #${ticketData.ticketNumber} (${ticketData.earnedPts.toFixed(2)} pts)`);
+            }
+            // If Session Details is currently open for the edited ticket, refresh its photo & metadata
+            if (editingId && activeSessionDetailsId === editingId && !document.getElementById('sessionDetailsModal')?.classList.contains('hidden')) {
+                openSessionDetailsModal(editingId);
             }
         }
 
@@ -3285,6 +3298,24 @@
             const cacheKey = query.toUpperCase();
             if (wikiVehiclePhotoCache.has(cacheKey)) return wikiVehiclePhotoCache.get(cacheKey);
 
+            const tryCommonsSearch = async (term) => {
+                const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(term)}&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*`;
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const data = await res.json();
+                const pages = Object.values(data?.query?.pages || {});
+                const badWords = /(logo|icon|badge|emblem|diagram|interior|dashboard|engine|wheel|chart|map|flag|svg)/i;
+                const match = pages
+                    .sort((a, b) => (a.index || 0) - (b.index || 0))
+                    .find(p => {
+                        const info = p?.imageinfo?.[0];
+                        const mime = String(info?.mime || '');
+                        const title = String(p?.title || '');
+                        return info?.thumburl && /image\/(jpeg|jpg|png|webp)/i.test(mime) && !badWords.test(title);
+                    });
+                return match?.imageinfo?.[0]?.thumburl || null;
+            };
+
             const tryTitle = async (title) => {
                 const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
                 const res = await fetch(url);
@@ -3302,7 +3333,10 @@
                 return hit ? await tryTitle(hit) : null;
             };
 
-            let imgUrl = await tryTitle(`${cleanMake} ${cleanModel}`.trim());
+            // 1. Prefer exact Year + Make + Model photo on Wikimedia Commons
+            let imgUrl = query !== fallbackQuery ? await tryCommonsSearch(query) : null;
+            // 2. Fallback to Wikipedia page summary / search
+            if (!imgUrl) imgUrl = await tryTitle(fallbackQuery);
             if (!imgUrl && query !== fallbackQuery) imgUrl = await trySearch(query);
             if (!imgUrl) imgUrl = await trySearch(fallbackQuery);
 
