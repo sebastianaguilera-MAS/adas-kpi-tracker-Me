@@ -735,24 +735,22 @@
             <div class="p-6 overflow-y-auto space-y-5">
                 <div class="p-4 rounded-xl bg-[#120606] border border-[#3d1717] flex flex-wrap items-center justify-between gap-4">
                     <div id="sessionDetailsMeta" class="space-y-1 text-xs sm:text-sm"></div>
-                    <div class="flex flex-col items-center gap-1">
-                        <div id="sessionDetailsVehicleSvg"></div>
-                        <span id="sessionDetailsVehicleLabel" class="text-[11px] font-bold text-slate-300"></span>
+                    <div class="flex flex-col items-center gap-1.5">
+                        <div id="sessionDetailsVehiclePhotoWrap" class="w-40 h-24 rounded-xl bg-[#190a0a] border border-[#4a1c1c] overflow-hidden flex items-center justify-center">
+                            <span class="text-[11px] text-slate-400">No photo</span>
+                        </div>
+                        <span id="sessionDetailsVehicleLabel" class="text-[11px] font-bold text-slate-300 text-center max-w-[10rem] truncate"></span>
                     </div>
                 </div>
 
-                <div class="space-y-2">
+                <!-- NHTSA vPIC ADAS Equipment -->
+                <div class="p-4 rounded-xl bg-[#120606] border border-cyan-500/30 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
                             <i class="fa-solid fa-satellite-dish"></i>
                             <span>NHTSA vPIC ADAS Equipment</span>
                         </span>
-                        <div class="flex items-center gap-2">
-                            <span id="sessionDetailsAdasStatus" class="text-[11px] font-mono text-slate-400"></span>
-                            <button type="button" onclick="openExternalResourceWithSessionVin('https://my.alldata.com', 'AllData')" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-cyan-200 border border-cyan-500/40 text-xs font-bold transition cursor-pointer">
-                                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>AllData
-                            </button>
-                        </div>
+                        <span id="sessionDetailsAdasStatus" class="text-[11px] font-mono text-slate-400"></span>
                     </div>
                     <div id="sessionDetailsAdasList" class="flex flex-wrap gap-1.5">
                         <span class="text-xs text-slate-400 italic">Open a session with a 17-character VIN to check factory ADAS features.</span>
@@ -3274,7 +3272,43 @@
         // 13. SESSION DETAILS, PASTED NOTES & NHTSA vPIC ADAS LOOKUP
         // =========================================================================
         const nhtsaVinCache = new Map();
+        const wikiVehiclePhotoCache = new Map();
         let activeSessionDetailsId = null;
+
+        async function fetchWikipediaVehiclePhoto(year, make, model) {
+            const cleanMake = String(make || '').split('/')[0].trim();
+            const cleanModel = String(model || '').replace(/^\b(?:19|20)\d{2}\b\s*/i, '').trim();
+            const query = [year, cleanMake, cleanModel].filter(Boolean).join(' ').trim();
+            const fallbackQuery = [cleanMake, cleanModel].filter(Boolean).join(' ').trim();
+            if (!fallbackQuery) return null;
+
+            const cacheKey = query.toUpperCase();
+            if (wikiVehiclePhotoCache.has(cacheKey)) return wikiVehiclePhotoCache.get(cacheKey);
+
+            const tryTitle = async (title) => {
+                const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const data = await res.json();
+                return data?.thumbnail?.source || data?.originalimage?.source || null;
+            };
+
+            const trySearch = async (term) => {
+                const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(term)}&format=json&origin=*&srlimit=1`;
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const data = await res.json();
+                const hit = data?.query?.search?.[0]?.title;
+                return hit ? await tryTitle(hit) : null;
+            };
+
+            let imgUrl = await tryTitle(`${cleanMake} ${cleanModel}`.trim());
+            if (!imgUrl && query !== fallbackQuery) imgUrl = await trySearch(query);
+            if (!imgUrl) imgUrl = await trySearch(fallbackQuery);
+
+            wikiVehiclePhotoCache.set(cacheKey, imgUrl || null);
+            return imgUrl || null;
+        }
 
         function extractAdasFromVpic(row) {
             const fields = [
@@ -3293,7 +3327,10 @@
             fields.forEach(([label, key]) => {
                 const val = String(row[key] || '').trim();
                 if (val && !/^not applicable$/i.test(val) && !/^n\/a$/i.test(val)) {
-                    found.push({ label, status: /standard/i.test(val) ? 'Standard' : (/optional/i.test(val) ? 'Optional' : val) });
+                    found.push({
+                        label,
+                        status: /standard/i.test(val) ? 'Standard' : (/optional/i.test(val) ? 'Optional' : val)
+                    });
                 }
             });
             found.push({ label: 'Steering Angle Sensor', status: 'Standard' });
@@ -3343,14 +3380,10 @@
             document.getElementById('sessionDetailsTitle').innerHTML = `<i class="fa-solid fa-clipboard-check text-[#ff5520]"></i><span>Session #${escapeHtml(t.ticketNumber)}</span>`;
             document.getElementById('sessionDetailsSubtitle').textContent = `${t.ticketType || 'Post/Pre scan'} • ${t.status || 'Completed'} • ${Number(t.earnedPts || 0).toFixed(2)} KPI pts`;
             document.getElementById('sessionDetailsVehicleLabel').textContent = `${t.vehicleMake || 'Vehicle'}${t.vehicleModel ? ` ${t.vehicleModel}` : ''}`;
-            document.getElementById('sessionDetailsVehicleSvg').innerHTML = `
-                <svg viewBox="0 0 120 70" class="w-28 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M18 44 L28 22 C31 16 37 13 44 13 L76 13 C83 13 89 16 92 22 L102 44 L108 48 L108 58 L94 58 L92 52 L28 52 L26 58 L12 58 L12 48 Z" fill="#140707" stroke="#22d3ee" stroke-width="2.5"/>
-                    <path d="M33 24 L87 24 L93 36 L27 36 Z" fill="#22d3ee" fill-opacity="0.3"/>
-                    <ellipse cx="26" cy="43" rx="6" ry="3.5" fill="#ffffff"/><ellipse cx="94" cy="43" rx="6" ry="3.5" fill="#ffffff"/>
-                    <rect x="44" y="42" width="32" height="6" rx="2" fill="#ff5520"/>
-                </svg>
-            `;
+            const photoWrap = document.getElementById('sessionDetailsVehiclePhotoWrap');
+            if (photoWrap) {
+                photoWrap.innerHTML = `<span class="text-[11px] text-cyan-300"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Loading photo...</span>`;
+            }
             const svcs = [];
             for (let i = 1; i <= 5; i++) if (t[`service${i}`] && (parseInt(t[`qty${i}`], 10) || 0) > 0) svcs.push(`${t[`service${i}`]} ×${t[`qty${i}`]}`);
             document.getElementById('sessionDetailsMeta').innerHTML = `
@@ -3362,11 +3395,31 @@
             document.getElementById('sessionDetailsNotesInput').value = t.notes || '';
             document.getElementById('sessionDetailsModal')?.classList.remove('hidden');
 
+            // Extract year / make / model from ticket (or decoded vPIC cache) and fetch Wikipedia photo
             const vin = String(t.vin || '').trim().toUpperCase();
+            const cachedInfo = nhtsaVinCache.get(vin) || {};
+            const yearMatch = String(t.vehicleModel || '').match(/^\b((?:19|20)\d{2})\b/);
+            const photoYear = cachedInfo.year || (yearMatch ? yearMatch[1] : '');
+            const photoMake = cachedInfo.make || t.vehicleMake || '';
+            const photoModel = cachedInfo.model || t.vehicleModel || '';
+            fetchWikipediaVehiclePhoto(photoYear, photoMake, photoModel).then(imgUrl => {
+                if (activeSessionDetailsId !== t.id || !photoWrap) return;
+                if (imgUrl) {
+                    photoWrap.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(`${photoYear} ${photoMake} ${photoModel}`.trim())}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-[11px] text-slate-400\\'>Photo unavailable</span>'">`;
+                } else {
+                    photoWrap.innerHTML = `<span class="text-[11px] text-slate-400 text-center px-2">No Wikipedia photo found</span>`;
+                }
+            }).catch(() => {
+                if (activeSessionDetailsId !== t.id || !photoWrap) return;
+                photoWrap.innerHTML = `<span class="text-[11px] text-slate-400 text-center px-2">Photo unavailable</span>`;
+            });
+
             if (vin.length !== 17) return renderSessionDetailsAdas([], 'A 17-character VIN is required for NHTSA vPIC lookup.');
 
-            document.getElementById('sessionDetailsAdasList').innerHTML = `<span class="text-xs text-cyan-300"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Querying NHTSA vPIC API...</span>`;
-            document.getElementById('sessionDetailsAdasStatus').textContent = vin;
+            const adasListEl = document.getElementById('sessionDetailsAdasList');
+            const adasStatusEl = document.getElementById('sessionDetailsAdasStatus');
+            if (adasListEl) adasListEl.innerHTML = `<span class="text-xs text-cyan-300"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Querying NHTSA vPIC API...</span>`;
+            if (adasStatusEl) adasStatusEl.textContent = vin;
 
             try {
                 const adasList = await fetchAdasForVin(vin);
@@ -3395,15 +3448,6 @@
             const text = document.getElementById('sessionDetailsNotesInput')?.value || '';
             if (!text.trim()) return showToast('No notes to copy yet', 'info');
             copyTextToClipboard(text, 'Copied session notes to clipboard');
-        }
-
-        function openExternalResourceWithSessionVin(url, siteName) {
-            const t = activeSessionDetailsId ? tickets.find(item => item.id === activeSessionDetailsId) : null;
-            const vin = String(t?.vin || '').trim().toUpperCase();
-            if (vin.length === 17) {
-                copyTextToClipboard(vin, `Copied VIN ${vin} — opening ${siteName}`);
-            }
-            window.open(url, '_blank', 'noopener,noreferrer');
         }
 
         let lastQuickDecodedVehicle = null;
