@@ -126,6 +126,9 @@
                                 <div id="weeklyTotalSummary" class="text-[11px] text-slate-300 font-mono">Mon&ndash;Sat Workweek Archive</div>
                             </div>
                             <div class="flex items-center gap-1.5">
+                                <button type="button" id="dropdownUndoBtn" onclick="triggerLastUndoFromDropdown()" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 text-xs font-bold transition cursor-pointer" title="Undo last deleted ticket, cleared log, or closed shift">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>Undo
+                                </button>
                                 <button type="button" onclick="openWeeklySheetModal()" class="px-2.5 py-1.5 rounded-lg bg-[#2e1212] hover:bg-[#3d1818] text-slate-100 border border-[#592424] text-xs font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-table-list mr-1 text-[#ff6b4a]"></i>View Sheet
                                 </button>
@@ -966,7 +969,10 @@
                         <i class="fa-solid fa-play"></i>
                         <span>Continue Day</span>
                     </button>
-                    <button type="button" onclick="closeEndDaySummaryModal()" class="ml-1 text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+                    <button type="button" onclick="closeShiftAndRefresh()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-power-off"></i>
+                        <span>Close Shift</span>
+                    </button>
                 </div>
             </div>
 
@@ -1153,6 +1159,8 @@
         let currentModalSheetLabel = 'Workweek_Mon_Sat';
         let toastTimer = null;
         let toastUndoCallback = null;
+        let lastUndoCallback = null;
+        let lastUndoLabel = '';
         let serviceCountScope = 'TODAY';
         let makeMixMetric = 'COUNT';
 
@@ -1165,6 +1173,75 @@
         }
         function safeStorageRemove(key) {
             try { localStorage.removeItem(key); } catch { /* ignore */ }
+        }
+
+        // Core utility helpers
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function copyTextToClipboard(text, successMessage = 'Copied to clipboard') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = String(text ?? '');
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) {
+                    showToast(successMessage);
+                    return true;
+                }
+            } catch { /* fallback below */ }
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(String(text ?? '')).then(() => showToast(successMessage)).catch(() => showToast('Unable to copy to clipboard', 'error'));
+                return true;
+            }
+            showToast('Unable to copy to clipboard', 'error');
+            return false;
+        }
+
+        function triggerDownload(content, filename, mimeType = 'text/plain;charset=utf-8;') {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const titleEl = document.getElementById('confirmModalTitle');
+            const msgEl = document.getElementById('confirmModalMessage');
+            const yesBtn = document.getElementById('confirmModalYesBtn');
+            if (titleEl) titleEl.textContent = title || 'Confirm Action';
+            if (msgEl) msgEl.textContent = message || 'Are you sure?';
+            confirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+            if (yesBtn) {
+                yesBtn.onclick = () => {
+                    const cb = confirmCallback;
+                    closeConfirmModal();
+                    if (cb) cb();
+                };
+            }
+            document.getElementById('confirmModal')?.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            confirmCallback = null;
+            document.getElementById('confirmModal')?.classList.add('hidden');
         }
 
         // =========================================================================
@@ -2740,29 +2817,27 @@
             triggerDownload(buildDelimitedContent(tickets, ',', false), `MAS_KPI_Log_${getLocalDateString()}.csv`, 'text/csv;charset=utf-8;');
             showToast(`Exported ${tickets.length} ticket(s) to CSV`);
         }
-        function triggerDownload(content, filename, mimeType) {
-            const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
-            const a = document.createElement('a'); a.href = url; a.download = filename;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-        }
-        function copyTextToClipboard(text, successMsg) {
-            const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
-            document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast(successMsg || 'Copied to clipboard'); } catch { showToast('Copy failed', 'error'); }
-            document.body.removeChild(ta);
+
+        function updateDropdownUndoUI() {
+            const btn = document.getElementById('dropdownUndoBtn');
+            if (!btn) return;
+            if (typeof lastUndoCallback === 'function') {
+                btn.classList.remove('hidden');
+                btn.title = lastUndoLabel ? `Undo: ${lastUndoLabel}` : 'Undo last action';
+            } else {
+                btn.classList.add('hidden');
+            }
         }
 
-        function openConfirmModal(title, message, onYes) {
-            document.getElementById('confirmModalTitle').textContent = title;
-            document.getElementById('confirmModalMessage').textContent = message;
-            confirmCallback = onYes;
-            document.getElementById('confirmModal')?.classList.remove('hidden');
-        }
-        function closeConfirmModal() { document.getElementById('confirmModal')?.classList.add('hidden'); confirmCallback = null; }
-        document.getElementById('confirmModalYesBtn')?.addEventListener('click', () => { if (typeof confirmCallback === 'function') confirmCallback(); closeConfirmModal(); });
-
-        function escapeHtml(str) {
-            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        function triggerLastUndoFromDropdown() {
+            const cb = lastUndoCallback;
+            lastUndoCallback = null;
+            lastUndoLabel = '';
+            updateDropdownUndoUI();
+            if (typeof cb === 'function') {
+                cb();
+                document.getElementById('weeklyHistoryDropdown')?.classList.add('hidden');
+            }
         }
 
         function showToast(msg, type = 'success', duration = 3200, onUndo = null) {
@@ -2775,6 +2850,11 @@
 
             textEl.textContent = msg;
             toastUndoCallback = typeof onUndo === 'function' ? onUndo : null;
+            if (toastUndoCallback) {
+                lastUndoCallback = toastUndoCallback;
+                lastUndoLabel = msg;
+                updateDropdownUndoUI();
+            }
             if (undoBtn) undoBtn.classList.toggle('hidden', !toastUndoCallback);
             wrap.classList.toggle('pointer-events-none', !toastUndoCallback);
 
@@ -2803,6 +2883,9 @@
         function triggerToastUndo() {
             const cb = toastUndoCallback;
             toastUndoCallback = null;
+            lastUndoCallback = null;
+            lastUndoLabel = '';
+            updateDropdownUndoUI();
             clearTimeout(toastTimer);
             const wrap = document.getElementById('toastNotification');
             if (wrap) { wrap.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'); }
@@ -2987,6 +3070,57 @@
             updateDashboard(false);
             closeEndDaySummaryModal();
             showToast('Day resumed — Pace is tracking live from first to latest ticket', 'info');
+        }
+
+        function closeShiftAndRefresh() {
+            const today = getLocalDateString(0);
+            const backupTickets = tickets.map(t => ({ ...t }));
+            const backupEndDayTs = endDayTimestamp;
+            const prevYesterdayRaw = safeStorageGet(STORAGE_KEYS.YESTERDAY);
+
+            // Archive today's shift if there are tickets (like midnight rollover)
+            if (backupTickets.length > 0) {
+                syncWeeklyArchive(today, backupTickets);
+                safeStorageSet(STORAGE_KEYS.YESTERDAY, JSON.stringify({ date: today, tickets: backupTickets }));
+            }
+
+            // Clear active log, draft, and end-day lock for a fresh shift
+            tickets = [];
+            endDayTimestamp = null;
+            safeStorageSet(STORAGE_KEYS.TICKETS, JSON.stringify([]));
+            safeStorageRemove(STORAGE_KEYS.DRAFT);
+            safeStorageRemove(STORAGE_KEYS.END_DAY_TS);
+            safeStorageSet(STORAGE_KEYS.DATE, today);
+
+            resetForm(true);
+            renderTable();
+            updateDashboard(false);
+            renderYesterdayBanner();
+            renderWeeklyDropdownList();
+            closeEndDaySummaryModal();
+
+            showToast(
+                backupTickets.length > 0
+                    ? `Shift closed & refreshed (${backupTickets.length} ticket${backupTickets.length === 1 ? '' : 's'} archived)`
+                    : 'Shift closed & refreshed',
+                'info',
+                7000,
+                () => {
+                    tickets = backupTickets;
+                    endDayTimestamp = backupEndDayTs;
+                    safeStorageSet(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+                    if (endDayTimestamp) safeStorageSet(STORAGE_KEYS.END_DAY_TS, String(endDayTimestamp));
+                    else safeStorageRemove(STORAGE_KEYS.END_DAY_TS);
+                    if (prevYesterdayRaw !== null) safeStorageSet(STORAGE_KEYS.YESTERDAY, prevYesterdayRaw);
+                    else safeStorageRemove(STORAGE_KEYS.YESTERDAY);
+                    syncWeeklyArchive(today, tickets);
+                    renderTable();
+                    updateDashboard(false);
+                    renderYesterdayBanner();
+                    renderWeeklyDropdownList();
+                    showToast(`Restored shift (${tickets.length} ticket${tickets.length === 1 ? '' : 's'})`);
+                }
+            );
         }
 
         function openEndDaySummary(isPreviewOnly = false) {
