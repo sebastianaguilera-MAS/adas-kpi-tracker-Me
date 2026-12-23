@@ -152,6 +152,11 @@
                     <i class="fa-solid fa-file-csv text-emerald-400"></i>
                     <span>Export CSV</span>
                 </button>
+
+                <button type="button" id="endDayBtn" onclick="openEndDaySummary(false)" class="px-4 py-2.5 rounded-xl bg-amber-600/90 hover:bg-amber-500 text-white border border-amber-400/50 font-bold text-sm shadow-md shadow-amber-900/30 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    <span>End Day</span>
+                </button>
             </div>
         </div>
     </header>
@@ -945,6 +950,122 @@
         </div>
     </div>
 
+    <!-- End Day / Summary for Now Modal -->
+    <div id="endDaySummaryModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-[#190a0a] border border-amber-500/50 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 id="endDayModalTitle" class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2.5">
+                        <i class="fa-solid fa-flag-checkered text-amber-400"></i>
+                        <span>End of Day Shift Summary</span>
+                    </h3>
+                    <p id="endDayModalSubtitle" class="text-xs text-slate-300 mt-0.5">Summary of today's KPI points, pace, volume split, and services</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openEndDaySummary(true)" class="px-3 py-1.5 rounded-xl bg-[#2e1212] hover:bg-[#3d1818] text-cyan-200 border border-cyan-500/40 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Summary for Now</span>
+                    </button>
+                    <button type="button" onclick="continueDayFromSummary()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Continue Day</span>
+                    </button>
+                    <button type="button" onclick="closeEndDaySummaryModal()" class="ml-1 text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+                </div>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- Top KPI Highlight Row -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                    <div class="p-4 rounded-xl bg-[#120606] border border-[#4a1c1c]">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6b4a]">Earned KPI Pts</div>
+                        <div id="endDayEarnedPts" class="mt-1 text-2xl sm:text-3xl font-black font-mono text-white">0.00</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#120606] border border-[#4a1c1c]">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Total Tickets</div>
+                        <div id="endDayTicketCount" class="mt-1 text-2xl sm:text-3xl font-black font-mono text-white">0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#120606] border border-[#4a1c1c]">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Avg (pts/tkt)</div>
+                        <div id="endDayAvgPts" class="mt-1 text-2xl sm:text-3xl font-black font-mono text-white">0.00</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#120606] border border-cyan-500/40">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Shift Pace (pts/hr)</div>
+                        <div id="endDayPacePts" class="mt-1 text-2xl sm:text-3xl font-black font-mono text-cyan-300">0.00</div>
+                        <div id="endDaySpanText" class="text-[10px] font-mono text-slate-400 mt-0.5">0.00h span</div>
+                    </div>
+                </div>
+
+                <!-- Ticket Volume Split & Service Operation Counts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-[#120606] border border-[#3d1717] space-y-3">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-bar text-[#ff6b4a]"></i>
+                            <span>Ticket Volume Split</span>
+                        </div>
+                        <div id="endDayVolumeCounts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold"></div>
+                        <div class="w-full h-3 rounded-full bg-[#2e1212] overflow-hidden flex">
+                            <div id="endDaySplitScan" class="bg-[#f03e14] h-full transition-all duration-300" style="width: 0%"></div>
+                            <div id="endDaySplitIvs" class="bg-purple-500 h-full transition-all duration-300" style="width: 0%"></div>
+                            <div id="endDaySplitInProcess" class="bg-sky-400 h-full transition-all duration-300" style="width: 0%"></div>
+                            <div id="endDaySplitNonBillable" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-[#120606] border border-[#3d1717] space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-emerald-400"></i>
+                                <span>Service Operation Counts</span>
+                            </span>
+                            <span id="endDayServiceTotalBadge" class="text-[11px] font-mono font-bold text-[#ff846b]">Total: 0 • 0.0pt</span>
+                        </div>
+                        <div id="endDayServiceCountsGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center"></div>
+                    </div>
+                </div>
+
+                <!-- KPI Breakdown & Make Mix Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="p-4 rounded-xl bg-[#140707] border border-[#3d1717] space-y-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#ff6b4a] flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>KPI Breakdown</span>
+                        </h4>
+                        <div class="flex flex-col items-center gap-4">
+                            <div id="endDayKpiPieSvg" class="w-48 h-48 relative flex items-center justify-center"></div>
+                            <div id="endDayKpiPieLegend" class="w-full space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-[#140707] border border-[#3d1717] space-y-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-2">
+                            <i class="fa-solid fa-car-side"></i>
+                            <span>Vehicle Make Mix (Tickets)</span>
+                        </h4>
+                        <div class="flex flex-col items-center gap-4">
+                            <div id="endDayMakePieSvg" class="w-48 h-48 relative flex items-center justify-center"></div>
+                            <div id="endDayMakePieLegend" class="w-full space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#3d1717]">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="copyForSpreadsheet()" class="px-4 py-2 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-100 border border-[#592424] font-bold text-xs sm:text-sm transition cursor-pointer">
+                            <i class="fa-solid fa-table text-[#ff6b4a] mr-1.5"></i>Copy for Sheets
+                        </button>
+                        <button type="button" onclick="exportToCSV()" class="px-4 py-2 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-100 border border-[#592424] font-bold text-xs sm:text-sm transition cursor-pointer">
+                            <i class="fa-solid fa-file-csv text-emerald-400 mr-1.5"></i>Export CSV
+                        </button>
+                    </div>
+                    <button type="button" onclick="continueDayFromSummary()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] text-white font-extrabold text-sm shadow cursor-pointer">
+                        <i class="fa-solid fa-play mr-1.5"></i>Continue Day
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Easter Egg 1: ECU Blue Screen Overlay -->
     <div id="ecuBlueScreenModal" class="hidden fixed inset-0 z-[100] bg-[#003399] text-white font-mono p-6 sm:p-12 overflow-y-auto flex flex-col justify-between select-none">
         <div class="max-w-4xl mx-auto w-full space-y-6 my-auto">
@@ -1024,7 +1145,8 @@
             WEEKLY: 'mas_kpi_weekly_archive_v1',
             MILESTONES: 'mas_kpi_celebrated_milestones_v1',
             DAILY_TARGET: 'mas_kpi_daily_target_v1',
-            LUNCH_BREAK: 'mas_kpi_lunch_break_v1'
+            LUNCH_BREAK: 'mas_kpi_lunch_break_v1',
+            END_DAY_TS: 'mas_kpi_end_day_ts_v1'
         };
 
         let tickets = [];
@@ -2182,6 +2304,11 @@
         }
 
         let lunchBreakDeducted = safeStorageGet(STORAGE_KEYS.LUNCH_BREAK) === 'true';
+        let endDayTimestamp = (() => {
+            const raw = safeStorageGet(STORAGE_KEYS.END_DAY_TS);
+            const parsed = raw ? Number(raw) : NaN;
+            return !isNaN(parsed) && parsed > 0 ? parsed : null;
+        })();
 
         function updateLunchBreakBtnUI() {
             const btn = document.getElementById('lunchBreakToggleBtn');
@@ -2330,13 +2457,17 @@
             const paceEl = document.getElementById('statHourlyPace');
             if (paceEl) {
                 let pace = 0;
-                if (activeCount > 0 && earliestTs !== null && latestTs !== null) {
-                    const rawHours = Math.max(0, (latestTs - earliestTs) / 3600000);
+                if (activeCount > 0 && earliestTs !== null) {
+                    const effectiveEndTs = (endDayTimestamp && endDayTimestamp >= earliestTs)
+                        ? endDayTimestamp
+                        : (latestTs !== null ? latestTs : earliestTs);
+                    const rawHours = Math.max(0, (effectiveEndTs - earliestTs) / 3600000);
                     const adjustedHours = lunchBreakDeducted ? Math.max(0, rawHours - 1) : rawHours;
                     // Fall back to at least 1/6 hr (10 min) so a single ticket or rapid pair doesn't divide by zero
                     const effectiveHours = Math.max(adjustedHours, 1 / 6);
                     pace = earnedPts / effectiveHours;
-                    paceEl.title = `First-to-latest span: ${rawHours.toFixed(2)}h${lunchBreakDeducted ? ` (−1h lunch = ${adjustedHours.toFixed(2)}h)` : ''}`;
+                    const endLabel = endDayTimestamp ? 'End Day' : 'latest ticket';
+                    paceEl.title = `First ticket to ${endLabel}: ${rawHours.toFixed(2)}h${lunchBreakDeducted ? ` (−1h lunch = ${adjustedHours.toFixed(2)}h)` : ''}`;
                 } else {
                     paceEl.title = 'Log tickets to calculate Pace from first to latest ticket';
                 }
@@ -2839,12 +2970,175 @@
                 closeMakeMixModal();
                 closeDuplicateVinModal();
                 closeSessionDetailsModal();
+                closeEndDaySummaryModal();
             }
         });
-        ['pasteModal', 'weeklySheetModal', 'confirmModal', 'pieChartModal', 'makeMixModal', 'duplicateVinModal', 'sessionDetailsModal'].forEach(id => {
+        ['pasteModal', 'weeklySheetModal', 'confirmModal', 'pieChartModal', 'makeMixModal', 'duplicateVinModal', 'sessionDetailsModal', 'endDaySummaryModal'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', (e) => { if (e.target === el) el.classList.add('hidden'); });
         });
+
+        // =========================================================================
+        // 12B. END DAY SUMMARY & SUMMARY FOR NOW MODAL
+        // =========================================================================
+        function closeEndDaySummaryModal() {
+            document.getElementById('endDaySummaryModal')?.classList.add('hidden');
+        }
+
+        function continueDayFromSummary() {
+            endDayTimestamp = null;
+            safeStorageRemove(STORAGE_KEYS.END_DAY_TS);
+            updateDashboard(false);
+            closeEndDaySummaryModal();
+            showToast('Day resumed — Pace is tracking live from first to latest ticket', 'info');
+        }
+
+        function openEndDaySummary(isPreviewOnly = false) {
+            const nowTs = Date.now();
+            if (!isPreviewOnly) {
+                endDayTimestamp = nowTs;
+                safeStorageSet(STORAGE_KEYS.END_DAY_TS, String(nowTs));
+                updateDashboard(false);
+            }
+
+            const titleEl = document.getElementById('endDayModalTitle');
+            const subEl = document.getElementById('endDayModalSubtitle');
+            if (titleEl) {
+                titleEl.innerHTML = isPreviewOnly
+                    ? `<i class="fa-solid fa-eye text-cyan-300"></i><span>Summary for Now</span>`
+                    : `<i class="fa-solid fa-flag-checkered text-amber-400"></i><span>End of Day Shift Summary</span>`;
+            }
+
+            let earnedPts = 0, completedCount = 0, inProcessCount = 0, nonBillableCount = 0, scanCount = 0, ivsCount = 0;
+            let earliestTs = null, latestTs = null;
+            const svcCounts = { 'ADAS 1': 0, 'ADAS 2': 0, 'ADAS 3': 0, 'SWS': 0, 'SAS': 0, 'All Sensor Learn': 0 };
+            const kpiTotals = {};
+            const makeTotals = {};
+            const addKpi = (k, v) => { if (v > 0) kpiTotals[k] = (kpiTotals[k] || 0) + v; };
+
+            tickets.forEach(t => {
+                const pts = parseFloat(t.earnedPts) || 0;
+                const ts = Date.parse(t.createdAt || t.updatedAt || '');
+                if (!isNaN(ts)) {
+                    if (earliestTs === null || ts < earliestTs) earliestTs = ts;
+                    if (latestTs === null || ts > latestTs) latestTs = ts;
+                }
+
+                const mk = t.vehicleMake || 'Other';
+                makeTotals[mk] = (makeTotals[mk] || 0) + 1;
+
+                if (t.status === 'Completed') {
+                    completedCount++; earnedPts += pts;
+                    if (t.ticketType === 'Ivs ticket') ivsCount++; else scanCount++;
+                } else if (t.status === 'InProccess') {
+                    inProcessCount++; earnedPts += pts;
+                } else if (t.status === 'Non Billable') {
+                    nonBillableCount++; earnedPts += pts;
+                }
+
+                if (t.status === 'Non Billable') {
+                    addKpi('Non Billable (0.50 ea)', pts);
+                } else {
+                    const baseB = t.ticketType === 'Ivs ticket' ? 0 : (t.makeWeightB ?? MAKE_WEIGHTS[t.vehicleMake] ?? 1.0);
+                    addKpi('Base Scan Weight (B)', baseB);
+                    let svcSum = 0;
+                    for (let i = 1; i <= 5; i++) {
+                        const s = String(t[`service${i}`] || '').trim();
+                        const q = Math.max(0, parseInt(t[`qty${i}`], 10) || 0);
+                        if (s && q > 0) {
+                            if ((t.status === 'Completed' || t.status === 'InProccess') && Object.prototype.hasOwnProperty.call(svcCounts, s)) {
+                                svcCounts[s] += q;
+                            }
+                            if (SERVICE_WEIGHTS[s]) {
+                                const sp = SERVICE_WEIGHTS[s] * q;
+                                addKpi(s, sp);
+                                svcSum += sp;
+                            }
+                        }
+                    }
+                    const diff = Number((pts - (baseB + svcSum)).toFixed(2));
+                    if (diff > 0.01) addKpi('Manual Adjustment', diff);
+                }
+            });
+
+            const activeCount = completedCount + inProcessCount + nonBillableCount;
+            const avgPts = activeCount > 0 ? (earnedPts / activeCount) : 0;
+            const refEndTs = (!isPreviewOnly && endDayTimestamp) ? endDayTimestamp : nowTs;
+            let rawHours = 0, adjustedHours = 0, pace = 0;
+            if (activeCount > 0 && earliestTs !== null) {
+                rawHours = Math.max(0, (refEndTs - earliestTs) / 3600000);
+                adjustedHours = lunchBreakDeducted ? Math.max(0, rawHours - 1) : rawHours;
+                pace = earnedPts / Math.max(adjustedHours, 1 / 6);
+            }
+
+            if (subEl) {
+                const startStr = earliestTs ? new Date(earliestTs).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
+                const endStr = new Date(refEndTs).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                subEl.textContent = `Shift window: ${startStr} → ${endStr}${lunchBreakDeducted ? ' (−1h lunch applied)' : ''}`;
+            }
+
+            document.getElementById('endDayEarnedPts').textContent = earnedPts.toFixed(2);
+            document.getElementById('endDayTicketCount').textContent = activeCount;
+            document.getElementById('endDayAvgPts').textContent = avgPts.toFixed(2);
+            document.getElementById('endDayPacePts').textContent = pace.toFixed(2);
+            document.getElementById('endDaySpanText').textContent = `${adjustedHours.toFixed(2)}h active (${rawHours.toFixed(2)}h total)`;
+
+            // Ticket volume split
+            const volEl = document.getElementById('endDayVolumeCounts');
+            if (volEl) {
+                volEl.innerHTML = `
+                    <div class="p-2 rounded-lg bg-[#1c0909] border border-[#3d1717]"><div class="text-[#ff6b4a] text-[10px]">Post/Pre</div><div class="font-mono text-lg text-white">${scanCount}</div></div>
+                    <div class="p-2 rounded-lg bg-[#1c0909] border border-[#3d1717]"><div class="text-purple-300 text-[10px]">IVS</div><div class="font-mono text-lg text-white">${ivsCount}</div></div>
+                    <div class="p-2 rounded-lg bg-[#1c0909] border border-[#3d1717]"><div class="text-sky-300 text-[10px]">InProccess</div><div class="font-mono text-lg text-white">${inProcessCount}</div></div>
+                    <div class="p-2 rounded-lg bg-[#1c0909] border border-[#3d1717]"><div class="text-amber-300 text-[10px]">Non Billable</div><div class="font-mono text-lg text-white">${nonBillableCount}</div></div>
+                `;
+            }
+            const splitTotal = scanCount + ivsCount + inProcessCount + nonBillableCount;
+            if (splitTotal > 0) {
+                const sPct = (scanCount / splitTotal) * 100, iPct = (ivsCount / splitTotal) * 100, pPct = (inProcessCount / splitTotal) * 100;
+                document.getElementById('endDaySplitScan').style.width = `${sPct.toFixed(1)}%`;
+                document.getElementById('endDaySplitIvs').style.width = `${iPct.toFixed(1)}%`;
+                document.getElementById('endDaySplitInProcess').style.width = `${pPct.toFixed(1)}%`;
+                document.getElementById('endDaySplitNonBillable').style.width = `${Math.max(0, 100 - sPct - iPct - pPct).toFixed(1)}%`;
+            } else {
+                ['endDaySplitScan', 'endDaySplitIvs', 'endDaySplitInProcess', 'endDaySplitNonBillable'].forEach(id => {
+                    document.getElementById(id).style.width = '0%';
+                });
+            }
+
+            // Service operation counts
+            let totalOps = 0, totalOpPts = 0;
+            const svcGrid = document.getElementById('endDayServiceCountsGrid');
+            if (svcGrid) {
+                const colorMap = {
+                    'ADAS 1': 'text-sky-400', 'ADAS 2': 'text-emerald-400', 'ADAS 3': 'text-purple-400',
+                    'SWS': 'text-amber-400', 'SAS': 'text-pink-400', 'All Sensor Learn': 'text-teal-400'
+                };
+                svcGrid.innerHTML = Object.entries(svcCounts).map(([name, cnt]) => {
+                    totalOps += cnt;
+                    totalOpPts += cnt * (SERVICE_WEIGHTS[name] || 0);
+                    return `<div class="p-2 rounded-lg bg-[#1c0909] border border-[#3d1717]"><div class="text-[10px] font-bold ${colorMap[name]} truncate" title="${escapeHtml(name)}">${escapeHtml(name === 'All Sensor Learn' ? 'All Learn' : name)}</div><div class="font-mono font-black text-lg text-white mt-0.5">${cnt}</div></div>`;
+                }).join('');
+            }
+            const svcTotalBadge = document.getElementById('endDayServiceTotalBadge');
+            if (svcTotalBadge) svcTotalBadge.textContent = `Total: ${totalOps} • ${totalOpPts.toFixed(1)}pt`;
+
+            // Render KPI Breakdown donut chart
+            const kpiItems = Object.entries(kpiTotals).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({
+                label: k, value: v, displayVal: `${v.toFixed(2)} pts`, color: KPI_CATEGORY_COLORS[k] || '#ff5520'
+            }));
+            const kpiGrand = kpiItems.reduce((s, it) => s + it.value, 0);
+            renderDonutChart('endDayKpiPieSvg', 'endDayKpiPieLegend', kpiItems, kpiGrand, kpiGrand.toFixed(2), 'KPI PTS');
+
+            // Render Make Mix donut chart
+            const makeItems = Object.entries(makeTotals).sort((a, b) => b[1] - a[1]).map(([mk, v], idx) => ({
+                label: mk, value: v, displayVal: `${v} tkt${v === 1 ? '' : 's'}`, color: MAKE_PALETTE[idx % MAKE_PALETTE.length]
+            }));
+            const makeGrand = makeItems.reduce((s, it) => s + it.value, 0);
+            renderDonutChart('endDayMakePieSvg', 'endDayMakePieLegend', makeItems, makeGrand, String(makeGrand), 'TICKETS');
+
+            document.getElementById('endDaySummaryModal')?.classList.remove('hidden');
+        }
 
         // =========================================================================
         // 13. SESSION DETAILS, PASTED NOTES & NHTSA vPIC ADAS LOOKUP
@@ -3086,118 +3380,6 @@
         // =========================================================================
         // 14. INITIALIZATION
         // =========================================================================
-        function seedSamplePaceTickets() {
-            if (tickets.length > 0) return;
-            const now = new Date();
-            const makeIsoToday = (hours, minutes) => {
-                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
-                return d.toISOString();
-            };
-            tickets = [
-                {
-                    id: 'sample_tkt_1',
-                    ticketType: 'Post/Pre scan',
-                    ticketNumber: '11500101',
-                    vehicleMake: 'Honda/Acura',
-                    vehicleModel: '2024 CR-V',
-                    makeSelect: 'Honda/Acura',
-                    makeWeightB: 1.3,
-                    vin: '2HKRS4H75RH100101',
-                    service1: 'ADAS 1', qty1: 1,
-                    service2: 'All Sensor Learn', qty2: 1,
-                    service3: '', qty3: 0,
-                    service4: '', qty4: 0,
-                    service5: '', qty5: 0,
-                    status: 'Completed',
-                    earnedPts: 2.80,
-                    notes: 'Sample ticket logged at 8:00 AM (Honda/Acura B=1.3 + ADAS 1 + All Sensor Learn = 2.80 pts).',
-                    createdAt: makeIsoToday(8, 0),
-                    updatedAt: makeIsoToday(8, 0)
-                },
-                {
-                    id: 'sample_tkt_2',
-                    ticketType: 'Post/Pre scan',
-                    ticketNumber: '11500102',
-                    vehicleMake: 'Ford/Lincoln',
-                    vehicleModel: '2023 F-150',
-                    makeSelect: 'Ford/Lincoln',
-                    makeWeightB: 1.2,
-                    vin: '1FTFW1E84PKA00102',
-                    service1: 'ADAS 2', qty1: 1,
-                    service2: '', qty2: 0,
-                    service3: '', qty3: 0,
-                    service4: '', qty4: 0,
-                    service5: '', qty5: 0,
-                    status: 'Completed',
-                    earnedPts: 2.20,
-                    notes: 'Sample ticket logged at 9:15 AM (Ford/Lincoln B=1.2 + ADAS 2 = 2.20 pts).',
-                    createdAt: makeIsoToday(9, 15),
-                    updatedAt: makeIsoToday(9, 15)
-                },
-                {
-                    id: 'sample_tkt_3',
-                    ticketType: 'Post/Pre scan',
-                    ticketNumber: '11500103',
-                    vehicleMake: 'Subaru',
-                    vehicleModel: '2024 OUTBACK',
-                    makeSelect: 'Subaru',
-                    makeWeightB: 1.2,
-                    vin: '4S4BTAFCXR3100103',
-                    service1: 'ADAS 3', qty1: 1,
-                    service2: 'SAS', qty2: 1,
-                    service3: '', qty3: 0,
-                    service4: '', qty4: 0,
-                    service5: '', qty5: 0,
-                    status: 'Completed',
-                    earnedPts: 2.70,
-                    notes: 'Sample ticket logged at 10:45 AM (Subaru B=1.2 + ADAS 3 + SAS = 2.70 pts).',
-                    createdAt: makeIsoToday(10, 45),
-                    updatedAt: makeIsoToday(10, 45)
-                },
-                {
-                    id: 'sample_tkt_4',
-                    ticketType: 'Post/Pre scan',
-                    ticketNumber: '11500104',
-                    vehicleMake: 'GM',
-                    vehicleModel: '2022 EQUINOX',
-                    makeSelect: 'GM',
-                    makeWeightB: 1.1,
-                    vin: '3GNAXUEV5NL100104',
-                    service1: '', qty1: 0,
-                    service2: '', qty2: 0,
-                    service3: '', qty3: 0,
-                    service4: '', qty4: 0,
-                    service5: '', qty5: 0,
-                    status: 'Non Billable',
-                    earnedPts: 0.50,
-                    notes: 'Sample ticket logged at 11:30 AM (Non Billable flat rate = 0.50 pts).',
-                    createdAt: makeIsoToday(11, 30),
-                    updatedAt: makeIsoToday(11, 30)
-                },
-                {
-                    id: 'sample_tkt_5',
-                    ticketType: 'Post/Pre scan',
-                    ticketNumber: '11500105',
-                    vehicleMake: 'BMW/Mini',
-                    vehicleModel: '2024 X5',
-                    makeSelect: 'BMW/Mini',
-                    makeWeightB: 1.9,
-                    vin: '5UX23EU07R9100105',
-                    service1: 'ADAS 1', qty1: 1,
-                    service2: 'SWS', qty2: 1,
-                    service3: '', qty3: 0,
-                    service4: '', qty4: 0,
-                    service5: '', qty5: 0,
-                    status: 'Completed',
-                    earnedPts: 3.40,
-                    notes: 'Sample ticket logged at 12:30 PM (BMW/Mini B=1.9 + ADAS 1 + SWS = 3.40 pts).',
-                    createdAt: makeIsoToday(12, 30),
-                    updatedAt: makeIsoToday(12, 30)
-                }
-            ];
-            saveTickets();
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
             initializeServiceOptions();
             checkMidnightRollover(false);
