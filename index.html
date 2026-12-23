@@ -604,14 +604,19 @@
                         <div id="formulaBreakdownBadge" class="px-4 py-2.5 rounded-xl bg-[#120606] border border-[#3d1717] text-xs sm:text-sm font-mono text-slate-300">
                             Y = mx (0.00) + B (0.00) = <strong class="text-[#ff6b4a]">0.00 pts</strong>
                         </div>
+
+                        <div id="ticketTimeWrapper" class="hidden w-full sm:w-40">
+                            <label for="ticketTimeInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Time Submitted</label>
+                            <input type="time" id="ticketTimeInput" title="Edit the time this ticket was submitted (updates Pace pts/hr)" class="w-full px-3 py-2.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono font-bold text-sm outline-none">
+                        </div>
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2.5 shrink-0">
                         <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 border border-[#592424] font-bold text-sm transition cursor-pointer">
                             Clear
                         </button>
-                        <button type="submit" id="submitBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] hover:from-[#ff6838] hover:to-[#e83810] text-white font-extrabold text-sm shadow-lg shadow-[#f03e14]/30 transition flex items-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-check"></i>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] hover:from-[#ff6838] hover:to-[#e83810] text-white font-extrabold text-sm shadow-lg shadow-[#f03e14]/25 transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-floppy-disk"></i>
                             <span id="submitBtnText">Add Ticket Entry</span>
                         </button>
                     </div>
@@ -619,34 +624,39 @@
             </form>
         </section>
 
-        <!-- Full-Width Logged Sessions Table -->
+        <!-- Today's Logged Sessions Table -->
         <section class="w-full rounded-2xl bg-[#190a0a]/95 border border-[#4a1c1c] shadow-2xl overflow-hidden">
-            <div class="px-5 sm:px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex flex-wrap items-center justify-between gap-4">
+            <div class="px-5 sm:px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-wider text-white">Today's Logged Sessions</h2>
-                    <span id="tableCountBadge" class="px-3 py-1 rounded-full bg-[#f03e14]/20 border border-[#f03e14]/40 text-[#ff846b] font-mono text-xs font-bold">0 Tickets</span>
+                    <span class="w-8 h-8 rounded-lg bg-[#2e1212] border border-[#592424] text-[#ff6b4a] flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-list-check"></i>
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-wider text-white">Today's Logged Sessions</h2>
+                        <span id="tableCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#120606] border border-[#4a1c1c] text-xs font-mono font-bold text-slate-200">0 Tickets</span>
+                    </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Ticket#, Make, Model, VIN..." class="pl-8 pr-3 py-2 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white text-xs sm:text-sm outline-none">
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <div class="relative flex-1 sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Ticket#, Make, VIN..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white text-xs sm:text-sm font-semibold outline-none">
                     </div>
 
-                    <select id="filterType" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs sm:text-sm font-semibold outline-none">
+                    <select id="filterType" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs sm:text-sm font-bold outline-none">
                         <option value="ALL">All Types</option>
                         <option value="Post/Pre scan">Post/Pre scan</option>
                         <option value="Ivs ticket">Ivs ticket</option>
                     </select>
 
-                    <select id="filterStatus" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs sm:text-sm font-semibold outline-none">
+                    <select id="filterStatus" onchange="renderTable()" class="px-3 py-2 rounded-xl bg-[#100505] border border-[#592424] text-white text-xs sm:text-sm font-bold outline-none">
                         <option value="ALL">All Statuses</option>
                         <option value="Completed">Completed</option>
                         <option value="InProccess">InProccess</option>
                         <option value="Non Billable">Non Billable</option>
                     </select>
 
-                    <button type="button" onclick="confirmClearAllToday()" class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/60 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="confirmClearAllToday()" class="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-trash-can"></i>
                         <span>Clear Today</span>
                     </button>
@@ -654,130 +664,85 @@
             </div>
 
             <div class="w-full overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-[#140707] border-b border-[#4a1c1c] text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                            <th class="py-3 px-4 w-12 text-center">#</th>
-                            <th class="py-3 px-4">Ticket Type</th>
-                            <th class="py-3 px-4">Ticket#</th>
-                            <th class="py-3 px-4">Vehicle Make</th>
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead class="bg-[#140707] border-b border-[#4a1c1c] text-[11px] font-extrabold uppercase tracking-wider text-slate-300">
+                        <tr>
+                            <th class="py-3 px-4 text-center w-12">#</th>
+                            <th class="py-3 px-4">Type</th>
+                            <th class="py-3 px-4">Ticket# / Time</th>
+                            <th class="py-3 px-4">Vehicle Make / Model</th>
                             <th class="py-3 px-4">VIN</th>
-                            <th class="py-3 px-4">Services &amp; Quantities</th>
+                            <th class="py-3 px-4">Services</th>
                             <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4 text-right">Earned KPI Pts</th>
+                            <th class="py-3 px-4 text-right">KPI Pts</th>
                             <th class="py-3 px-4 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="ticketsTableBody" class="divide-y divide-[#361414] text-sm sm:text-base"></tbody>
+                    <tbody id="ticketsTableBody" class="divide-y divide-[#361414]"></tbody>
+                    <tfoot class="bg-[#140707] border-t border-[#4a1c1c]">
+                        <tr>
+                            <td colspan="7" class="py-3 px-4 text-right text-xs font-extrabold uppercase tracking-wider text-slate-300">Filtered Total Earned KPI Pts:</td>
+                            <td id="filteredEarnedTotal" class="py-3 px-4 text-right font-mono font-black text-base text-[#ff6b4a] whitespace-nowrap">0.00 pts</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
                 </table>
-            </div>
-
-            <div class="px-5 sm:px-6 py-4 bg-[#140707] border-t border-[#4a1c1c] flex flex-wrap items-center justify-between gap-4">
-                <div class="text-sm font-semibold text-slate-300">
-                    Filtered Earned KPI Total: <strong id="filteredEarnedTotal" class="font-mono text-lg text-[#ff6b4a] ml-1">0.00 pts</strong>
-                </div>
-                <div class="flex items-center gap-2.5">
-                    <button type="button" onclick="copyForSpreadsheet()" class="px-4 py-2 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-100 border border-[#592424] text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-table text-[#ff6b4a]"></i>
-                        <span>Copy Today for Sheets</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- T.R.U.E. Company Motto Card -->
-        <section id="trueMottoCard" class="relative overflow-hidden w-full rounded-2xl bg-[#120606]/95 border border-[#4a1c1c] p-5 sm:p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-            <div id="adasSweepBeam" class="hidden pointer-events-none absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent border-r-2 border-cyan-300/80 z-20"></div>
-
-            <div class="flex items-center gap-4 relative z-10">
-                <div id="trueCarIconTrigger" ondblclick="triggerAdasRadarPulse()" title="Double-click to run ADAS Radar & Windshield Camera check" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ff5520] to-[#991b07] flex items-center justify-center shadow-lg border border-[#ff7a4d]/40 shrink-0 cursor-pointer select-none active:scale-95 transition-transform">
-                    <div id="adasRadarWaveContainer" class="pointer-events-none absolute inset-0 flex items-center justify-center"></div>
-                    <svg id="trueCarSvg" viewBox="0 0 120 70" class="w-14 h-9 relative z-10 transition-all duration-300" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M18 44 L28 22 C31 16 37 13 44 13 L76 13 C83 13 89 16 92 22 L102 44 L108 48 L108 58 L94 58 L92 52 L28 52 L26 58 L12 58 L12 48 Z" fill="#140707" stroke="#ffffff" stroke-width="3"/>
-                        <path id="trueCarWindshield" d="M33 24 L87 24 L93 36 L27 36 Z" fill="#ff5520" fill-opacity="0.35"/>
-                        <ellipse cx="26" cy="43" rx="6" ry="3.5" fill="#ffffff"/>
-                        <ellipse cx="94" cy="43" rx="6" ry="3.5" fill="#ffffff"/>
-                        <rect id="trueCarSensorBar" x="44" y="42" width="32" height="6" rx="2" fill="#ff5520"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-xl sm:text-2xl font-black tracking-[0.2em] text-white">T.R.U.E.</div>
-                    <div id="trueCardSubtitle" class="text-xs font-bold uppercase tracking-wider text-[#ff6b4a]">Mobile Auto Solutions Core Values</div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full md:w-auto relative z-10">
-                <div class="px-4 py-2.5 rounded-xl bg-[#1c0909] border border-[#3d1717]"><span class="text-xl font-black text-[#ff5520]">T</span><span class="font-bold text-white">rust</span></div>
-                <div class="px-4 py-2.5 rounded-xl bg-[#1c0909] border border-[#3d1717]"><span class="text-xl font-black text-[#ff5520]">R</span><span class="font-bold text-white">esponsibility</span></div>
-                <div class="px-4 py-2.5 rounded-xl bg-[#1c0909] border border-[#3d1717]"><span class="text-xl font-black text-[#ff5520]">U</span><span class="font-bold text-white">ncompromising Standards</span></div>
-                <div class="px-4 py-2.5 rounded-xl bg-[#1c0909] border border-[#3d1717]"><span class="text-xl font-black text-[#ff5520]">E</span><span class="font-bold text-white">thics</span></div>
             </div>
         </section>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- MODALS -->
-    <!-- =================================================================== -->
-
-    <!-- Paste Session Report Modal -->
+    <!-- Paste Report Auto-Fill Modal -->
     <div id="pasteModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-2xl rounded-2xl bg-[#190a0a] border border-[#592424] shadow-2xl overflow-hidden">
             <div class="px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex items-center justify-between">
                 <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-paste text-[#ff5520]"></i>
-                    <span>Paste Technician Recommendations Report</span>
+                    <i class="fa-solid fa-wand-magic-sparkles text-[#ff5520]"></i>
+                    <span>Auto-Fill from Pasted Session Report</span>
                 </h3>
-                <button type="button" onclick="closePasteModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">&times;</button>
+                <button type="button" onclick="closePasteModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
             </div>
             <div class="p-6 space-y-4">
-                <p class="text-sm text-slate-300">Paste your full session report (or Appointment Ticket format) below to auto-fill <strong>Ticket Type</strong>, <strong>Ticket#</strong>, <strong>Vehicle Make</strong>, <strong>Year / Model</strong>, <strong>VIN</strong>, <strong>Status</strong>, <strong>Services</strong>, and <strong>Session Notes</strong>.</p>
-                <textarea id="pasteReportTextarea" rows="10" placeholder="TECHNICIAN RECOMMENDATIONS&#10;-------------------------&#10;Session: 11436693..." class="w-full p-4 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-white font-mono text-xs sm:text-sm outline-none"></textarea>
+                <p class="text-xs sm:text-sm text-slate-300">Paste your full session report or appointment ticket text below. We'll extract the Ticket#, Vehicle Make, Year/Model, VIN, Services (including Programming/Initialization as ADAS 1), and save the raw notes.</p>
+                <textarea id="pasteReportTextarea" rows="10" placeholder="Paste MAS report or Appointment Ticket here..." class="w-full p-3.5 rounded-xl bg-[#100505] border border-[#592424] focus:border-[#ff5520] text-slate-100 font-mono text-xs sm:text-sm outline-none"></textarea>
                 <div class="flex justify-end gap-3">
-                    <button type="button" onclick="closePasteModal()" class="px-4 py-2.5 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 font-bold text-sm cursor-pointer">Cancel</button>
-                    <button type="button" onclick="parseAndFillReport()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] text-white font-extrabold text-sm shadow-lg cursor-pointer">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Auto-Fill Ticket Form
+                    <button type="button" onclick="closePasteModal()" class="px-4 py-2 rounded-xl bg-[#240e0e] hover:bg-[#331414] text-slate-200 font-bold text-sm cursor-pointer">Cancel</button>
+                    <button type="button" onclick="parseAndFillReport()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#ff5520] to-[#d9300b] text-white font-extrabold text-sm shadow cursor-pointer">
+                        <i class="fa-solid fa-bolt mr-1.5"></i>Auto-Fill Form
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Session Details, Pasted Notes & NHTSA vPIC ADAS Equipment Modal -->
+    <!-- Session Details, Pasted Notes & NHTSA vPIC ADAS Modal -->
     <div id="sessionDetailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-[#190a0a] border border-[#592424] shadow-2xl overflow-hidden">
             <div class="px-6 py-4 bg-[#220d0d] border-b border-[#4a1c1c] flex items-center justify-between gap-3">
                 <div>
-                    <h3 id="sessionDetailsTitle" class="text-lg font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-clipboard-check text-[#ff5520]"></i>
-                        <span>Session Details</span>
-                    </h3>
+                    <h3 id="sessionDetailsTitle" class="text-lg font-extrabold text-white flex items-center gap-2">Session Details</h3>
                     <p id="sessionDetailsSubtitle" class="text-xs text-slate-300 mt-0.5"></p>
                 </div>
                 <button type="button" onclick="closeSessionDetailsModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
             </div>
-
-            <div class="p-6 space-y-4 overflow-y-auto">
-                <!-- Ticket & Vehicle Summary Grid -->
-                <div id="sessionDetailsSummary" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-4 rounded-2xl bg-[#120606] border border-[#3d1717]">
-                    <div class="md:col-span-4 flex flex-col items-center justify-center p-3 rounded-xl bg-[#190a0a] border border-[#3d1717]">
-                        <div id="sessionDetailsVehicleSvg" class="w-full max-w-[210px] min-h-[112px] flex items-center justify-center overflow-hidden rounded-lg bg-[#120606] border border-[#3d1717]/70"></div>
-                        <div id="sessionDetailsVehicleLabel" class="mt-2 text-[11px] font-bold uppercase tracking-wider text-slate-300 text-center truncate w-full">Vehicle Reference</div>
+            <div class="p-6 overflow-y-auto space-y-5">
+                <div class="p-4 rounded-xl bg-[#120606] border border-[#3d1717] flex flex-wrap items-center justify-between gap-4">
+                    <div id="sessionDetailsMeta" class="space-y-1 text-xs sm:text-sm"></div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div id="sessionDetailsVehicleSvg"></div>
+                        <span id="sessionDetailsVehicleLabel" class="text-[11px] font-bold text-slate-300"></span>
                     </div>
-                    <div id="sessionDetailsMeta" class="md:col-span-8 space-y-2 text-xs sm:text-sm"></div>
                 </div>
 
-                <!-- NHTSA vPIC ADAS Equipment Section -->
-                <div class="p-4 rounded-2xl bg-[#120606] border border-cyan-500/30 space-y-2.5">
+                <div class="space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
                             <i class="fa-solid fa-satellite-dish"></i>
                             <span>NHTSA vPIC ADAS Equipment</span>
                         </span>
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2">
                             <span id="sessionDetailsAdasStatus" class="text-[11px] font-mono text-slate-400"></span>
-                            <button type="button" onclick="openExternalResourceWithSessionVin('https://my.alldata.com', 'AllData')" title="Copy VIN &amp; open AllData" class="px-2 py-0.5 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
-                                <i class="fa-solid fa-book-open"></i>
-                                <span>AllData</span>
+                            <button type="button" onclick="openExternalResourceWithSessionVin('https://my.alldata.com', 'AllData')" class="px-2.5 py-1 rounded-lg bg-[#240e0e] hover:bg-[#331414] text-cyan-200 border border-cyan-500/40 text-xs font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>AllData
                             </button>
                         </div>
                     </div>
@@ -2038,11 +2003,22 @@
                 const status = document.getElementById('ticketStatus').value;
                 const earnedPts = parseFloat(document.getElementById('earnedPtsInput').value) || 0;
                 const notes = document.getElementById('ticketNotesHidden')?.value || '';
+                const timeInputVal = document.getElementById('ticketTimeInput')?.value || '';
 
                 if (!ticketNumber || !vehicleMake) return showToast('Please enter Ticket# and Vehicle Make', 'error');
 
                 const makeWeightB = ticketType === 'Ivs ticket' ? 0.0 : (MAKE_WEIGHTS[makeSelect] !== undefined ? MAKE_WEIGHTS[makeSelect] : 1.0);
                 const existingTicket = editingId ? tickets.find(t => t.id === editingId) : null;
+
+                let createdAtIso = existingTicket?.createdAt || new Date().toISOString();
+                if (timeInputVal) {
+                    const [hh, mm] = timeInputVal.split(':').map(Number);
+                    if (!isNaN(hh) && !isNaN(mm)) {
+                        const baseDate = existingTicket?.createdAt ? new Date(existingTicket.createdAt) : new Date();
+                        baseDate.setHours(hh, mm, 0, 0);
+                        createdAtIso = baseDate.toISOString();
+                    }
+                }
 
                 const ticketData = {
                     id: editingId || ('tkt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
@@ -2055,7 +2031,7 @@
                     status,
                     earnedPts: Number(earnedPts.toFixed(2)),
                     notes: notes || (existingTicket ? existingTicket.notes || '' : ''),
-                    createdAt: existingTicket?.createdAt || new Date().toISOString(),
+                    createdAt: createdAtIso,
                     updatedAt: new Date().toISOString()
                 };
 
@@ -2077,6 +2053,8 @@
             if (document.getElementById('ticketNotesHidden')) document.getElementById('ticketNotesHidden').value = '';
             if (document.getElementById('formHeading')) document.getElementById('formHeading').textContent = 'Log New Ticket Entry';
             if (document.getElementById('submitBtnText')) document.getElementById('submitBtnText').textContent = 'Add Ticket Entry';
+            document.getElementById('ticketTimeWrapper')?.classList.add('hidden');
+            if (document.getElementById('ticketTimeInput')) document.getElementById('ticketTimeInput').value = '';
             document.getElementById('customMakeInput')?.classList.add('hidden');
             document.getElementById('hondaSasNotice')?.classList.add('hidden');
             document.getElementById('vinDuplicateBadge')?.classList.add('hidden');
@@ -2104,6 +2082,16 @@
             document.getElementById('submitBtnText').textContent = 'Update Ticket';
             document.getElementById('ticketType').value = t.ticketType;
             document.getElementById('ticketNumber').value = t.ticketNumber;
+            document.getElementById('ticketTimeWrapper')?.classList.remove('hidden');
+            const timeEl = document.getElementById('ticketTimeInput');
+            if (timeEl) {
+                const dt = t.createdAt ? new Date(t.createdAt) : null;
+                if (dt && !isNaN(dt.getTime())) {
+                    timeEl.value = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+                } else {
+                    timeEl.value = '';
+                }
+            }
             if (MAKE_WEIGHTS[t.vehicleMake] !== undefined && t.vehicleMake !== 'Other') {
                 document.getElementById('vehicleMake').value = t.vehicleMake;
                 document.getElementById('customMakeInput').classList.add('hidden');
@@ -2424,6 +2412,10 @@
                 }
                 const servicesHtml = pills.length ? `<div class="flex flex-wrap gap-1.5">${pills.join('')}</div>` : '<span class="text-xs text-slate-400 italic">Scan Only</span>';
                 const bDisplay = t.ticketType === 'Ivs ticket' ? 'B=0.0' : `B=${(t.makeWeightB ?? MAKE_WEIGHTS[t.vehicleMake] ?? 1.0).toFixed(1)}`;
+                const createdDt = t.createdAt ? new Date(t.createdAt) : null;
+                const submittedTimeLabel = (createdDt && !isNaN(createdDt.getTime()))
+                    ? createdDt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+                    : '';
 
                 return `
                     <tr class="hover:bg-[#240e0e]/75 transition">
@@ -2434,6 +2426,7 @@
                                 <span>${escapeHtml(t.ticketNumber)}</span>
                                 ${t.notes ? '<i class="fa-regular fa-note-sticky text-[#ff6b4a] text-xs" title="Has saved notes"></i>' : ''}
                             </button>
+                            ${submittedTimeLabel ? `<div class="text-[10px] font-mono text-slate-400 font-normal mt-0.5"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(submittedTimeLabel)}</div>` : ''}
                         </td>
                         <td class="py-3 px-4 whitespace-nowrap">
                             <div class="font-bold text-white">${escapeHtml(t.vehicleMake)}${t.vehicleModel ? ` <span class="text-xs font-semibold text-slate-300">&bull; ${escapeHtml(t.vehicleModel)}</span>` : ''}</div>
@@ -3093,6 +3086,118 @@
         // =========================================================================
         // 14. INITIALIZATION
         // =========================================================================
+        function seedSamplePaceTickets() {
+            if (tickets.length > 0) return;
+            const now = new Date();
+            const makeIsoToday = (hours, minutes) => {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
+                return d.toISOString();
+            };
+            tickets = [
+                {
+                    id: 'sample_tkt_1',
+                    ticketType: 'Post/Pre scan',
+                    ticketNumber: '11500101',
+                    vehicleMake: 'Honda/Acura',
+                    vehicleModel: '2024 CR-V',
+                    makeSelect: 'Honda/Acura',
+                    makeWeightB: 1.3,
+                    vin: '2HKRS4H75RH100101',
+                    service1: 'ADAS 1', qty1: 1,
+                    service2: 'All Sensor Learn', qty2: 1,
+                    service3: '', qty3: 0,
+                    service4: '', qty4: 0,
+                    service5: '', qty5: 0,
+                    status: 'Completed',
+                    earnedPts: 2.80,
+                    notes: 'Sample ticket logged at 8:00 AM (Honda/Acura B=1.3 + ADAS 1 + All Sensor Learn = 2.80 pts).',
+                    createdAt: makeIsoToday(8, 0),
+                    updatedAt: makeIsoToday(8, 0)
+                },
+                {
+                    id: 'sample_tkt_2',
+                    ticketType: 'Post/Pre scan',
+                    ticketNumber: '11500102',
+                    vehicleMake: 'Ford/Lincoln',
+                    vehicleModel: '2023 F-150',
+                    makeSelect: 'Ford/Lincoln',
+                    makeWeightB: 1.2,
+                    vin: '1FTFW1E84PKA00102',
+                    service1: 'ADAS 2', qty1: 1,
+                    service2: '', qty2: 0,
+                    service3: '', qty3: 0,
+                    service4: '', qty4: 0,
+                    service5: '', qty5: 0,
+                    status: 'Completed',
+                    earnedPts: 2.20,
+                    notes: 'Sample ticket logged at 9:15 AM (Ford/Lincoln B=1.2 + ADAS 2 = 2.20 pts).',
+                    createdAt: makeIsoToday(9, 15),
+                    updatedAt: makeIsoToday(9, 15)
+                },
+                {
+                    id: 'sample_tkt_3',
+                    ticketType: 'Post/Pre scan',
+                    ticketNumber: '11500103',
+                    vehicleMake: 'Subaru',
+                    vehicleModel: '2024 OUTBACK',
+                    makeSelect: 'Subaru',
+                    makeWeightB: 1.2,
+                    vin: '4S4BTAFCXR3100103',
+                    service1: 'ADAS 3', qty1: 1,
+                    service2: 'SAS', qty2: 1,
+                    service3: '', qty3: 0,
+                    service4: '', qty4: 0,
+                    service5: '', qty5: 0,
+                    status: 'Completed',
+                    earnedPts: 2.70,
+                    notes: 'Sample ticket logged at 10:45 AM (Subaru B=1.2 + ADAS 3 + SAS = 2.70 pts).',
+                    createdAt: makeIsoToday(10, 45),
+                    updatedAt: makeIsoToday(10, 45)
+                },
+                {
+                    id: 'sample_tkt_4',
+                    ticketType: 'Post/Pre scan',
+                    ticketNumber: '11500104',
+                    vehicleMake: 'GM',
+                    vehicleModel: '2022 EQUINOX',
+                    makeSelect: 'GM',
+                    makeWeightB: 1.1,
+                    vin: '3GNAXUEV5NL100104',
+                    service1: '', qty1: 0,
+                    service2: '', qty2: 0,
+                    service3: '', qty3: 0,
+                    service4: '', qty4: 0,
+                    service5: '', qty5: 0,
+                    status: 'Non Billable',
+                    earnedPts: 0.50,
+                    notes: 'Sample ticket logged at 11:30 AM (Non Billable flat rate = 0.50 pts).',
+                    createdAt: makeIsoToday(11, 30),
+                    updatedAt: makeIsoToday(11, 30)
+                },
+                {
+                    id: 'sample_tkt_5',
+                    ticketType: 'Post/Pre scan',
+                    ticketNumber: '11500105',
+                    vehicleMake: 'BMW/Mini',
+                    vehicleModel: '2024 X5',
+                    makeSelect: 'BMW/Mini',
+                    makeWeightB: 1.9,
+                    vin: '5UX23EU07R9100105',
+                    service1: 'ADAS 1', qty1: 1,
+                    service2: 'SWS', qty2: 1,
+                    service3: '', qty3: 0,
+                    service4: '', qty4: 0,
+                    service5: '', qty5: 0,
+                    status: 'Completed',
+                    earnedPts: 3.40,
+                    notes: 'Sample ticket logged at 12:30 PM (BMW/Mini B=1.9 + ADAS 1 + SWS = 3.40 pts).',
+                    createdAt: makeIsoToday(12, 30),
+                    updatedAt: makeIsoToday(12, 30)
+                }
+            ];
+            saveTickets();
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             initializeServiceOptions();
             checkMidnightRollover(false);
